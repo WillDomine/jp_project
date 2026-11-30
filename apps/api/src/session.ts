@@ -12,7 +12,7 @@ export const sessionSchema = z.object({
 export const sessionResponse = sessionSchema.omit({user_id:true})
 
 export function createSession(user: User) : Session {
-  return sessionSchema.parse({session_id: Bun.randomUUIDv7(), user_id: user.id, expires_at: new Date(Date.now() + 1000 * 60 * 15).toISOString()})
+  return sessionSchema.parse({session_id: crypto.randomUUID(), user_id: user.id, expires_at: new Date(Date.now() + 1000 * 60 * 15).toISOString()})
 }
 
 export function sessionToSessionResponse(session: Session): SessionResponse {
