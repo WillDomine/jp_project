@@ -1,0 +1,9 @@
+{
+  "name": "jp_project",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "bun --filter @jp_project/api dev",
+    "dev:web": "bun --filter @jp_project/web dev"
+  }
+}
