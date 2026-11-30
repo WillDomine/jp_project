@@ -47,6 +47,7 @@ app.delete(
   async (c) => {
     const { session_id } = c.req.valid("json")
     await deleteSession(session_id)
+    return c.json(200)
   }
 )
 
