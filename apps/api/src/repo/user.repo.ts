@@ -1,0 +1,27 @@
+import { userSchema } from '@jp_project/shared'
+import z from 'zod'
+import { sql } from '../db'
+
+const dbUserSchema = userSchema.extend({ password_hash: z.string().min(3) })
+export type DBUser = z.infer<typeof dbUserSchema>
+
+const parse = (row: unknown) => (row ? dbUserSchema.parse(row) : null)
+
+export async function findByEmail(email: string) {
+  const [row] = await sql`
+    select id, email, username, password_hash from users where email = ${email}`
+  return parse(row)
+}
+
+export async function findByUsername(username: string) {
+  const [row] = await sql`
+    select id, email, username, password_hash from users where username = ${username}`
+  return parse(row)
+}
+
+export async function insert(u: DBUser) {
+  await sql`
+    insert into users (id, email, username, password_hash)
+    values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash})`
+  return u
+}

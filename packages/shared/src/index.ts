@@ -21,6 +21,14 @@ export const userSchema = z.object({
   email: emailSchema,
 });
 
+export const sessionResponseSchema = z.object({
+  session_id: idSchema,
+  expires_at: z.string().datetime(),
+});
+
+export { idSchema, type Id } from "./common";
+
+export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 export type Register = z.infer<typeof registerSchema>;
 export type Login = z.infer<typeof loginSchema>;
 export type User = z.infer<typeof userSchema>;

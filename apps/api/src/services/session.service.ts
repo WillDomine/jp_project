@@ -1,0 +1,29 @@
+import { SessionResponse, sessionResponseSchema, type User } from '@jp_project/shared'
+import z from 'zod'
+import * as sessionRepo from '../repo/session.repo'
+import { idSchema } from '@jp_project/shared/src/common'
+
+const SESSION_TTL_MS = 1000 * 60 * 15
+
+export const sessionSchema = sessionResponseSchema.extend({
+  user_id: idSchema,
+})
+export type Session = z.infer<typeof sessionSchema>
+
+export async function startSession(user: User): Promise<SessionResponse> {
+  const session = sessionSchema.parse({
+    session_id: crypto.randomUUID(),
+    user_id: user.id,
+    expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
+  })
+  await sessionRepo.insert(session)
+  return sessionResponseSchema.parse(session)
+}
+
+export const endSession = sessionRepo.remove
+export const getActiveSession = sessionRepo.findActive
+
+export async function cleanSessions() {
+  try { await sessionRepo.removeExpired() }
+  catch (err) { console.error('session cleanup failed', err) }
+}
