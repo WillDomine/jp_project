@@ -19,6 +19,12 @@ export async function findByUsername(username: string) {
   return parse(row)
 }
 
+export async function findById(id: string) {
+  const [row] = await sql`
+    select id, email, username, password_hash from users where id = ${id}`
+  return parse(row)
+}
+
 export async function insert(u: DBUser) {
   await sql`
     insert into users (id, email, username, password_hash)

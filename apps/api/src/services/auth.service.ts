@@ -34,6 +34,11 @@ export async function register({ username, email, password }: RegisterInput) {
   }
 }
 
+export async function getUser(id: string) {
+  const dbUser = await userRepo.findById(id)
+  return dbUser ? toUser(dbUser) : null
+}
+
 export const signout = endSession
 
 function isUniqueViolation(err: unknown) {
