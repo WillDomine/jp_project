@@ -25,7 +25,7 @@ export async function startSession(user: User): Promise<SessionResponse> {
 export const endSession = sessionRepo.remove
 export const getActiveSession = sessionRepo.findActive
 
-export async function cleanSessions() {
+export async function cleanup() {
   try {
     await sessionRepo.removeExpired()
     await rateLimitRepo.removeOld()

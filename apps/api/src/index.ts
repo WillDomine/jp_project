@@ -1,9 +1,9 @@
 import { env } from './config/env'
 import app from './app'
 import { initDB, resetDB } from './db'
-import { cleanSessions } from './services/session.service'
+import { cleanup } from './services/session.service'
 
-Bun.cron('0 * * * *', cleanSessions)
+Bun.cron('0 * * * *', cleanup)
 
 if (env.NODE_ENV === 'production') {
   //@ts-ignore
