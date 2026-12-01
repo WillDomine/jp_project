@@ -1,12 +1,16 @@
+import { env } from './config/env'
 import app from './app'
-import { dropDB, initDB } from './db'
+import { initDB, resetDB } from './db'
 import { cleanSessions } from './services/session.service'
 
 Bun.cron('0 * * * *', cleanSessions)
 
-//@ts-ignore
-await dropDB()
-//@ts-ignore
-await initDB()
+if (env.NODE_ENV === 'production') {
+  //@ts-ignore
+  await initDB()
+} else {
+  //@ts-ignore
+  await resetDB()
+}
 
-export default { port: 3000, fetch: app.fetch }
+export default { port: env.PORT, fetch: app.fetch }

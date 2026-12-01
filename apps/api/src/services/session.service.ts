@@ -2,8 +2,9 @@ import { SessionResponse, sessionResponseSchema, type User } from '@jp_project/s
 import z from 'zod'
 import * as sessionRepo from '../repo/session.repo'
 import { idSchema } from '@jp_project/shared/src/common'
+import { env } from '../config/env'
 
-const SESSION_TTL_MS = 1000 * 60 * 15
+const SESSION_TTL_MS = env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
 
 export const sessionSchema = sessionResponseSchema.extend({
   user_id: idSchema,
