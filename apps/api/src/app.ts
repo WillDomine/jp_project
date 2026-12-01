@@ -10,7 +10,7 @@ const app = new Hono()
   .use(requestId)
   .use(logRequest)
   .route('/health', health)
-  .route('/', auth)
+  .route('/auth', auth)
 
 app.onError(onError)
 

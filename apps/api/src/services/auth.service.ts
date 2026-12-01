@@ -3,6 +3,7 @@ import type z from 'zod'
 import * as userRepo from '../repo/user.repo'
 import { startSession, endSession } from './session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../lib/password'
+import  * as sessionRepo from '../repo/session.repo'
 
 type LoginInput = z.infer<typeof loginSchema>
 type RegisterInput = z.infer<typeof registerSchema>
@@ -40,6 +41,8 @@ export async function getUser(id: string) {
 }
 
 export const signout = endSession
+
+export const deleteUser = userRepo.removeById
 
 function isUniqueViolation(err: unknown) {
   // Postgres SQLSTATE 23505. Check which field your Bun version puts it on (errno vs code).

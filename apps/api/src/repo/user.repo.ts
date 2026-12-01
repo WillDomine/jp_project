@@ -31,3 +31,9 @@ export async function insert(u: DBUser) {
     values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash})`
   return u
 }
+
+export async function removeById(id: string) {
+  await sql`
+    delete from users where id = "${id}"
+  `
+}
