@@ -3,6 +3,7 @@ import z from 'zod'
 import * as sessionRepo from '../repo/session.repo'
 import { idSchema } from '@jp_project/shared/src/common'
 import { env } from '../config/env'
+import * as rateLimitRepo from '../repo/rate-limit.repo'
 
 const SESSION_TTL_MS = env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
 
@@ -25,6 +26,9 @@ export const endSession = sessionRepo.remove
 export const getActiveSession = sessionRepo.findActive
 
 export async function cleanSessions() {
-  try { await sessionRepo.removeExpired() }
+  try {
+    await sessionRepo.removeExpired()
+    await rateLimitRepo.removeOld()
+  }
   catch (err) { console.error('session cleanup failed', err) }
 }

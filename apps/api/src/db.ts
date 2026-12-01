@@ -6,6 +6,7 @@ export async function dropDB() {
   await sql.begin(async (tx) => {
     await tx`DROP TABLE IF EXISTS sessions`
     await tx`DROP TABLE IF EXISTS users`
+    await tx`DROP TABLE IF EXISTS rate_limits`
   })
 }
 
@@ -27,7 +28,15 @@ export async function initDB() {
         expires_at TIMESTAMPTZ NOT NULL
       )
     `
-
+    await tx`
+      CREATE TABLE IF NOT EXISTS rate_limits (
+        key TEXT NOT NULL,
+        window_start TIMESTAMPTZ NOT NULL,
+        count INT NOT NULL,
+        PRIMARY KEY (key, window_start)
+      )
+    `
+    
     await tx`
       CREATE INDEX IF NOT EXISTS sessions_expires_at_idx
       ON sessions (expires_at)
