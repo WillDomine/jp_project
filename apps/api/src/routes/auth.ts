@@ -3,7 +3,6 @@ import { zValidator } from '@hono/zod-validator'
 import { loginSchema, registerSchema } from '@jp_project/shared'
 import * as authService from '../services/auth.service'
 import { requireSession } from '../middleware/auth'
-import { Session } from '../services/session.service'
 
 export const auth = new Hono()
   .post('/login', zValidator('json', loginSchema), async (c) => {

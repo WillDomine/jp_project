@@ -2,26 +2,40 @@ import { sql } from "bun"
 
 export { sql }
 
-export async function initDB() {
-  await sql`
-    CREATE TABLE IF NOT EXISTS users (
-      id VARCHAR(255) PRIMARY KEY,
-      email VARCHAR(255) NOT NULL,
-      password_hash VARCHAR(255) NOT NULL,
-      username VARCHAR(255) NOT NULL
-    )
-  `
-
-  await sql`
-    CREATE TABLE IF NOT EXISTS sessions (
-      id VARCHAR(255) PRIMARY KEY,
-      user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      expires_at TIMESTAMPTZ NOT NULL
-    )
-  `
+export async function dropDB() {
+  await sql.begin(async (tx) => {
+    await tx`DROP TABLE IF EXISTS sessions`
+    await tx`DROP TABLE IF EXISTS users`
+  })
 }
 
-export async function dropDB() {
-  await sql`DROP TABLE IF EXISTS sessions`
-  await sql`DROP TABLE IF EXISTS users`
+export async function initDB() {
+  await sql.begin(async (tx) => {
+    await tx`
+      CREATE TABLE IF NOT EXISTS users (
+        id VARCHAR(255) PRIMARY KEY,
+        email VARCHAR(255) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        username VARCHAR(255) NOT NULL UNIQUE
+      )
+    `
+
+    await tx`
+      CREATE TABLE IF NOT EXISTS sessions (
+        id VARCHAR(255) PRIMARY KEY,
+        user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        expires_at TIMESTAMPTZ NOT NULL
+      )
+    `
+
+    await tx`
+      CREATE INDEX IF NOT EXISTS sessions_expires_at_idx
+      ON sessions (expires_at)
+    `
+  })
+}
+
+export async function resetDB() {
+  await dropDB()
+  await initDB()
 }
