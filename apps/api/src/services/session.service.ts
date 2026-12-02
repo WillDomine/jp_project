@@ -1,7 +1,7 @@
 import { SessionResponse, sessionResponseSchema, type User } from '@jp_project/shared'
 import z from 'zod'
 import * as sessionRepo from '../repo/session.repo'
-import { idSchema } from '@jp_project/shared/src/common'
+import { idSchema } from '@jp_project/shared'
 import { env } from '../config/env'
 import * as rateLimitRepo from '../repo/rate-limit.repo'
 
