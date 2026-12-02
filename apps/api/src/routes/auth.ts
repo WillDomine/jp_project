@@ -1,20 +1,20 @@
 import { Hono } from 'hono'
-import { zValidator } from '@hono/zod-validator'
 import { loginSchema, registerSchema } from '@jp_project/shared'
 import * as authService from '../services/auth.service'
 import { requireSession } from '../middleware/auth'
 import { rateLimit } from '../middleware/rate-limit'
+import { validate } from '../lib/validate'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
 
 export const auth = new Hono()
-  .post('/login', loginLimit, zValidator('json', loginSchema), async (c) => {
+  .post('/login', loginLimit, validate('json', loginSchema), async (c) => {
     const session = await authService.login(c.req.valid('json'))
     if (!session) return c.json({ error: 'Invalid Credentials' }, 401)
     return c.json(session, 200)
   })
-  .post('/register', registerLimit, zValidator('json', registerSchema), async (c) => {
+  .post('/register', registerLimit, validate('json', registerSchema), async (c) => {
     const result = await authService.register(c.req.valid('json'))
     if (result.kind === 'conflict') return c.json({ error: 'Already exists' }, 409)
     return c.json(result.session, 201)
