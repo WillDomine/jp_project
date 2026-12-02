@@ -1,6 +1,7 @@
 import { userSchema } from '@jp_project/shared'
 import z from 'zod'
-import { sql } from '../db'
+import { sql } from '../../db'
+
 
 const dbUserSchema = userSchema.extend({ password_hash: z.string().min(3) })
 export type DBUser = z.infer<typeof dbUserSchema>

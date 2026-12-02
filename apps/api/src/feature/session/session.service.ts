@@ -1,9 +1,9 @@
 import { SessionResponse, sessionResponseSchema, type User } from '@jp_project/shared'
 import z from 'zod'
-import * as sessionRepo from '../repo/session.repo'
+import * as sessionRepo from './session.repo'
 import { idSchema } from '@jp_project/shared'
-import { env } from '../config/env'
-import * as rateLimitRepo from '../repo/rate-limit.repo'
+import { env } from '../../config/env'
+import * as rateLimitRepo from '../../middleware/rate-limit/rate-limit.repo'
 
 const SESSION_TTL_MS = env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
 

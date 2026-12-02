@@ -1,5 +1,5 @@
-import { sql } from '../db'
-import type { Session } from '../services/session.service'
+import { sql } from '../../db'
+import type { Session } from './session.service'
 
 export async function insert(s: Session) {
   await sql`

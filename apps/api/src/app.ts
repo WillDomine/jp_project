@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { health } from './routes/health'
-import { auth } from './routes/auth'
+import { health } from './feature/health/health.routes'
+import { auth } from './feature/auth/auth.routes'
 import { logRequest } from './middleware/log'
 import { requestId } from './middleware/request-id'
 import { onError } from './middleware/error'

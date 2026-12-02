@@ -1,7 +1,7 @@
 import { env } from './config/env'
 import app from './app'
 import { initDB, resetDB } from './db'
-import { cleanup } from './services/session.service'
+import { cleanup } from './feature/session/session.service'
 
 Bun.cron('0 * * * *', cleanup)
 

@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { loginSchema, registerSchema } from '@jp_project/shared'
-import * as authService from '../services/auth.service'
-import { requireSession } from '../middleware/auth'
-import { rateLimit } from '../middleware/rate-limit'
-import { validate } from '../lib/validate'
+import * as authService from './auth.service'
+import { requireSession } from '../../middleware/auth'
+import { rateLimit } from '../../middleware/rate-limit/rate-limit'
+import { validate } from '../../lib/validate'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })

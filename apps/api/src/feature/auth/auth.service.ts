@@ -1,9 +1,9 @@
 import { userSchema, type loginSchema, type registerSchema } from '@jp_project/shared'
 import type z from 'zod'
-import * as userRepo from '../repo/user.repo'
-import { startSession, endSession } from './session.service'
-import { hashPassword, verifyPassword, DUMMY_HASH } from '../lib/password'
-import  * as sessionRepo from '../repo/session.repo'
+import * as userRepo from './user.repo'
+import { startSession, endSession } from '../session/session.service'
+import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
+import  * as sessionRepo from '../session/session.repo'
 
 type LoginInput = z.infer<typeof loginSchema>
 type RegisterInput = z.infer<typeof registerSchema>

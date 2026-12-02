@@ -1,6 +1,6 @@
 import { createMiddleware } from 'hono/factory'
 import { idSchema } from '@jp_project/shared'
-import { getActiveSession, Session } from '../services/session.service'
+import { getActiveSession, Session } from '../feature/session/session.service'
 
 export type AuthEnv = { Variables: { session: Session } }
 

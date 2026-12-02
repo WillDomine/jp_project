@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { getConnInfo } from 'hono/bun'
-import * as rateLimitRepo from '../repo/rate-limit.repo'
+import * as rateLimitRepo from './rate-limit.repo'
 
 export function getClientIp(c: Context): string {
   try {

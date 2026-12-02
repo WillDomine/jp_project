@@ -1,4 +1,4 @@
-import { sql } from '../db'
+import { sql } from '../../db'
 
 export async function hit(key: string, windowMs: number): Promise<number> {
   const windowStart = new Date(Math.floor(Date.now() / windowMs) * windowMs)
