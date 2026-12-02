@@ -34,6 +34,6 @@ export async function insert(u: DBUser) {
 
 export async function removeById(id: string) {
   await sql`
-    delete from users where id = "${id}"
+    delete from users where id = ${id}
   `
 }
