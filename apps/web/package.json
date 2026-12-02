@@ -12,6 +12,7 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "hono": "^4.13.23",
     "@jp_project/shared": "workspace:*",
     "@jp_project/api": "workspace:*"
   },

@@ -23,6 +23,7 @@
       "dependencies": {
         "@jp_project/api": "workspace:*",
         "@jp_project/shared": "workspace:*",
+        "hono": "^4.13.23",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
