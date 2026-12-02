@@ -17,7 +17,7 @@ export const auth = new Hono()
   .post('/register', registerLimit, zValidator('json', registerSchema), async (c) => {
     const result = await authService.register(c.req.valid('json'))
     if (result.kind === 'conflict') return c.json({ error: 'Already exists' }, 409)
-    return c.json(result.session, 200)
+    return c.json(result.session, 201)
   })
   .delete('/signout', requireSession, async (c) => {
     await authService.signout(c.get('session').session_id)
