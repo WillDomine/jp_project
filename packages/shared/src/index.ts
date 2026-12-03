@@ -3,11 +3,14 @@ import { idSchema } from "./common";
 
 const emailSchema = z.string().trim().email();
 const usernameSchema = z.string().trim().toLowerCase().min(3).max(32).regex(/^[a-z0-9_]+$/, "Letters, numbers, and underscores only");
+const nameSchema = z.string().trim().min(1);
 
 export const registerSchema = z.object({
   username: usernameSchema,
   email: emailSchema,
   password: z.string().min(8),
+  first_name: nameSchema.optional(),
+  last_name: nameSchema.optional(),
 });
 
 export const loginSchema = z.object({
@@ -19,6 +22,8 @@ export const userSchema = z.object({
   id: idSchema,
   username: usernameSchema,
   email: emailSchema,
+  first_name: nameSchema.nullable(),
+  last_name: nameSchema.nullable()
 });
 
 export const sessionResponseSchema = z.object({

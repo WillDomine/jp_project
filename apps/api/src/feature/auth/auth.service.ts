@@ -3,7 +3,6 @@ import type z from 'zod'
 import * as userRepo from './user.repo'
 import { startSession, endSession } from '../session/session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
-import  * as sessionRepo from '../session/session.repo'
 
 type LoginInput = z.infer<typeof loginSchema>
 type RegisterInput = z.infer<typeof registerSchema>
@@ -17,7 +16,7 @@ export async function login({ email, password }: LoginInput) {
   return startSession(toUser(dbUser))
 }
 
-export async function register({ username, email, password }: RegisterInput) {
+export async function register({ username, email, password, first_name, last_name }: RegisterInput) {
   if ((await userRepo.findByEmail(email)) || (await userRepo.findByUsername(username))) {
     return { kind: 'conflict' as const }
   }
@@ -27,6 +26,8 @@ export async function register({ username, email, password }: RegisterInput) {
       email,
       username,
       password_hash: await hashPassword(password),
+      first_name: first_name ?? null,
+      last_name: last_name ?? null
     })
     return { kind: 'ok' as const, session: await startSession(toUser(dbUser)) }
   } catch (err) {

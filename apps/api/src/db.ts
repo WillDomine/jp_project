@@ -17,8 +17,10 @@ export async function initDB() {
         id VARCHAR(255) PRIMARY KEY,
         email VARCHAR(255) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
-        username VARCHAR(255) NOT NULL UNIQUE
-      )
+        username VARCHAR(255) NOT NULL UNIQUE,
+        first_name VARCHAR(255),
+        last_name VARCHAR(255)
+      );
     `
 
     await tx`
@@ -26,7 +28,7 @@ export async function initDB() {
         id VARCHAR(255) PRIMARY KEY,
         user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         expires_at TIMESTAMPTZ NOT NULL
-      )
+      );
     `
     await tx`
       CREATE TABLE IF NOT EXISTS rate_limits (
@@ -34,12 +36,12 @@ export async function initDB() {
         window_start TIMESTAMPTZ NOT NULL,
         count INT NOT NULL,
         PRIMARY KEY (key, window_start)
-      )
+      );
     `
     
     await tx`
       CREATE INDEX IF NOT EXISTS sessions_expires_at_idx
-      ON sessions (expires_at)
+      ON sessions (expires_at);
     `
   })
 }

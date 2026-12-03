@@ -10,26 +10,27 @@ const parse = (row: unknown) => (row ? dbUserSchema.parse(row) : null)
 
 export async function findByEmail(email: string) {
   const [row] = await sql`
-    select id, email, username, password_hash from users where email = ${email}`
+    select id, email, username, password_hash, first_name, last_name from users where email = ${email}`
   return parse(row)
 }
 
 export async function findByUsername(username: string) {
   const [row] = await sql`
-    select id, email, username, password_hash from users where username = ${username}`
+    select id, email, username, password_hash, first_name, last_name from users where username = ${username}`
   return parse(row)
 }
 
 export async function findById(id: string) {
+  console.log(id)
   const [row] = await sql`
-    select id, email, username, password_hash from users where id = ${id}`
+    select id, email, username, password_hash, first_name, last_name from users where id = ${id}`
   return parse(row)
 }
 
 export async function insert(u: DBUser) {
   await sql`
-    insert into users (id, email, username, password_hash)
-    values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash})`
+    insert into users (id, email, username, password_hash, first_name, last_name)
+    values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash}, ${u.first_name}, ${u.last_name})`
   return u
 }
 
