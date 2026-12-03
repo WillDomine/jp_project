@@ -1,14 +1,17 @@
+import type { Register } from '@jp_project/shared'
 import './App.css'
 import { client } from './client'
 
 function App() {
 
-  async function registerUser(email:string, username: string, password: string) {
+  async function registerUser(input: Register) {
     let res = await client.api.auth.register.$post({
       json: {
-        username: username,
-        email: email,
-        password: password
+        username: input.username,
+        email: input.email,
+        password: input.password,
+        first_name: input.first_name,
+        last_name: input.last_name
       }
     })
     if (res.status === 409) {
