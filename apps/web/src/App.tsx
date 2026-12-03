@@ -24,7 +24,7 @@ function App() {
 
   return (
     <>
-      <button onClick={async () => registerUser("willdomine@outlook.com", "specdomino", "abcd1234")}>Click to register</button>
+      <button onClick={async () => registerUser({email: "willdomine@outlook.com", username: "specdomino", password: "abcd1234", first_name: "Will", last_name: "Domine"})}>Click to register</button>
     </>
   )
 }
