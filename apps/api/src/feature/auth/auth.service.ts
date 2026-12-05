@@ -1,4 +1,4 @@
-import { userSchema, type loginSchema, type registerSchema } from '@jp_project/shared'
+import { UpdateUser, userSchema, type loginSchema, type registerSchema } from '@jp_project/shared'
 import type z from 'zod'
 import * as userRepo from './user.repo'
 import { startSession, endSession } from '../session/session.service'
@@ -39,6 +39,16 @@ export async function register({ username, email, password, first_name, last_nam
 export async function getUser(id: string) {
   const dbUser = await userRepo.findById(id)
   return dbUser ? toUser(dbUser) : null
+}
+
+export async function updateProfile(id: string, input: UpdateUser) {
+  try {
+    const updated = await userRepo.updateById(id, input)
+    return updated ? { kind: 'ok' as const, user: toUser(updated) } : { kind: 'not_found' as const }
+  } catch (err) {
+    if (isUniqueViolation(err)) return { kind: 'conflict' as const }
+    throw err
+  }
 }
 
 export const signout = endSession

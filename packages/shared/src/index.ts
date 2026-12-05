@@ -26,6 +26,11 @@ export const userSchema = z.object({
   last_name: nameSchema.nullable()
 });
 
+export const updateUserSchema = userSchema.omit({id:true, email:true}).partial().strict()
+  .refine((d) => Object.values(d).some((v) => v !== undefined), {
+    message: "Nothing to update",
+  });
+
 export const sessionResponseSchema = z.object({
   session_id: idSchema,
   expires_at: z.string().datetime(),
@@ -37,3 +42,4 @@ export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 export type Register = z.infer<typeof registerSchema>;
 export type Login = z.infer<typeof loginSchema>;
 export type User = z.infer<typeof userSchema>;
+export type UpdateUser = z.infer<typeof updateUserSchema>;

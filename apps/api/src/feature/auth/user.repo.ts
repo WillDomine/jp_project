@@ -1,4 +1,4 @@
-import { userSchema } from '@jp_project/shared'
+import { UpdateUser, userSchema } from '@jp_project/shared'
 import z from 'zod'
 import { sql } from '../../db'
 
@@ -32,6 +32,17 @@ export async function insert(u: DBUser) {
     insert into users (id, email, username, password_hash, first_name, last_name)
     values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash}, ${u.first_name}, ${u.last_name})`
   return u
+}
+
+export async function updateById(id: string, fields: UpdateUser) {
+  const defined = Object.fromEntries(
+    Object.entries(fields).filter(([, v]) => v !== undefined),
+  )
+  const [row] = await sql`
+    update users set ${sql(defined)}
+    where id = ${id}
+    returning id, email, username, first_name, last_name, password_hash`
+  return parse(row)
 }
 
 export async function removeById(id: string) {

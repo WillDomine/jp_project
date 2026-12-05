@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { loginSchema, registerSchema } from '@jp_project/shared'
+import { loginSchema, registerSchema, updateUserSchema } from '@jp_project/shared'
 import * as authService from './auth.service'
 import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
@@ -31,4 +31,10 @@ export const auth = new Hono()
   .delete('/me', requireSession, async (c) => {
     await authService.deleteUser(c.get('session').user_id)
     return c.body(null, 204)
+  })
+  .patch('/me', requireSession, validate('json', updateUserSchema), async (c) => {
+    const result = await authService.updateProfile(c.get('session').user_id, c.req.valid('json'))
+    if (result.kind === 'conflict') return c.json({ error: 'Already exists' }, 409)
+    if (result.kind === 'not_found') return c.json({ error: 'Unauthorized' }, 401)
+    return c.json(result.user, 200)
   })
