@@ -28,7 +28,7 @@ export const auth = new Hono()
     if (!user) return c.json({ error: 'Unauthorized' }, 401)
     return c.json(user, 200)
   })
-  .delete('/delete', requireSession, async (c) => {
+  .delete('/me', requireSession, async (c) => {
     await authService.deleteUser(c.get('session').user_id)
     return c.body(null, 204)
   })
