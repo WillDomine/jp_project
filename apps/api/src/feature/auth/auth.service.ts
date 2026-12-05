@@ -1,22 +1,20 @@
-import { UpdateUser, userSchema, type loginSchema, type registerSchema } from '@jp_project/shared'
+import { Login, Register, UpdateUser, userSchema } from '@jp_project/shared'
 import type z from 'zod'
 import * as userRepo from './user.repo'
 import { startSession, endSession } from '../session/session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
-
-type LoginInput = z.infer<typeof loginSchema>
-type RegisterInput = z.infer<typeof registerSchema>
+ 
 
 const toUser = (u: userRepo.DBUser) => userSchema.parse(u)  // strips password_hash
 
-export async function login({ email, password }: LoginInput) {
+export async function login({ email, password }: Login) {
   const dbUser = await userRepo.findByEmail(email)
   const ok = await verifyPassword(password, dbUser?.password_hash ?? DUMMY_HASH)
   if (!dbUser || !ok) return null
   return startSession(toUser(dbUser))
 }
 
-export async function register({ username, email, password, first_name, last_name }: RegisterInput) {
+export async function register({ username, email, password, first_name, last_name }: Register) {
   if ((await userRepo.findByEmail(email)) || (await userRepo.findByUsername(username))) {
     return { kind: 'conflict' as const }
   }
@@ -53,7 +51,13 @@ export async function updateProfile(id: string, input: UpdateUser) {
 
 export const signout = endSession
 
-export const deleteUser = userRepo.removeById
+export async function deleteUser(id: string, password: string) {
+  const dbUser = await userRepo.findById(id)
+  const ok = await verifyPassword(password, dbUser?.password_hash ?? DUMMY_HASH)
+  if (!dbUser || !ok) return false
+  await userRepo.removeById(id)
+  return true
+}
 
 function isUniqueViolation(err: unknown) {
   // Postgres SQLSTATE 23505. Check which field your Bun version puts it on (errno vs code).

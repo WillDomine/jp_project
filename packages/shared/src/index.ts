@@ -4,6 +4,7 @@ import { idSchema } from "./common";
 const emailSchema = z.string().trim().email();
 const usernameSchema = z.string().trim().toLowerCase().min(3).max(32).regex(/^[a-z0-9_]+$/, "Letters, numbers, and underscores only");
 const nameSchema = z.string().trim().min(1);
+const passwordSchema = z.string().min(1)
 
 export const registerSchema = z.object({
   username: usernameSchema,
@@ -15,8 +16,12 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1),
+  password: passwordSchema
 });
+
+export const deleteUserSchema = z.object({
+  password: passwordSchema
+})
 
 export const userSchema = z.object({
   id: idSchema,
@@ -43,3 +48,4 @@ export type Register = z.infer<typeof registerSchema>;
 export type Login = z.infer<typeof loginSchema>;
 export type User = z.infer<typeof userSchema>;
 export type UpdateUser = z.infer<typeof updateUserSchema>;
+export type DeleteUser = z.infer<typeof deleteUserSchema>;

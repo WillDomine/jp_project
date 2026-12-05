@@ -21,7 +21,6 @@ export async function findByUsername(username: string) {
 }
 
 export async function findById(id: string) {
-  console.log(id)
   const [row] = await sql`
     select id, email, username, password_hash, first_name, last_name from users where id = ${id}`
   return parse(row)

@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { loginSchema, registerSchema, updateUserSchema } from '@jp_project/shared'
+import { deleteUserSchema, loginSchema, registerSchema, updateUserSchema } from '@jp_project/shared'
 import * as authService from './auth.service'
 import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
@@ -7,6 +7,7 @@ import { validate } from '../../lib/validate'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
+const deleteUserLimit = rateLimit('deleteUser', {limit: 5, windowMs: 60 * 60 * 1000})
 
 export const auth = new Hono()
   .post('/login', loginLimit, validate('json', loginSchema), async (c) => {
@@ -28,8 +29,11 @@ export const auth = new Hono()
     if (!user) return c.json({ error: 'Unauthorized' }, 401)
     return c.json(user, 200)
   })
-  .delete('/me', requireSession, async (c) => {
-    await authService.deleteUser(c.get('session').user_id)
+  .delete('/me', requireSession, validate('json', deleteUserSchema), deleteUserLimit, async (c) => {
+    const result = await authService.deleteUser(c.get('session').user_id, c.req.valid('json').password)
+    if (!result) {
+      return c.json({ error: 'Invalid Credentials' }, 401)
+    }
     return c.body(null, 204)
   })
   .patch('/me', requireSession, validate('json', updateUserSchema), async (c) => {
