@@ -1,7 +1,7 @@
 import z from "zod";
 import { idSchema } from "./common";
 
-const emailSchema = z.string().trim().email();
+const emailSchema = z.string().trim().toLowerCase().email();
 const usernameSchema = z.string().trim().toLowerCase().min(3).max(32).regex(/^[a-z0-9_]+$/, "Letters, numbers, and underscores only");
 const nameSchema = z.string().trim().min(1);
 const passwordSchema = z.string().min(1)

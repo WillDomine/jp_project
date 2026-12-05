@@ -60,6 +60,5 @@ export async function deleteUser(id: string, password: string) {
 }
 
 function isUniqueViolation(err: unknown) {
-  // Postgres SQLSTATE 23505. Check which field your Bun version puts it on (errno vs code).
-  return (err as any)?.errno === '23505' || (err as any)?.code === '23505'
+  return (err as { errno?: string })?.errno === '23505'
 }

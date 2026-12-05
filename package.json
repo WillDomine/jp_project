@@ -4,6 +4,7 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev:api": "bun --filter @jp_project/api dev",
-    "dev:web": "bun --filter @jp_project/web dev"
+    "dev:web": "bun --filter @jp_project/web dev",
+    "test:api":"bun --filter @jp_project/api test"
   }
 }
