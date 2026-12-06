@@ -1,6 +1,6 @@
 import { UpdateUser, userSchema } from '@jp_project/shared'
 import z from 'zod'
-import { sql } from '../../db'
+import { EXECUTOR, sql } from '../../db'
 
 
 const dbUserSchema = userSchema.extend({ password_hash: z.string().min(3) })
@@ -48,4 +48,16 @@ export async function removeById(id: string) {
   await sql`
     delete from users where id = ${id}
   `
+}
+
+export async function updateCredentialsById(
+  id: string,
+  fields: { email?: string; password_hash?: string },
+  db: EXECUTOR = sql,
+) {
+  const [row] = await db`
+    update users set ${db(fields)}
+    where id = ${id}
+    returning id, email, username, first_name, last_name, password_hash`
+  return parse(row)
 }

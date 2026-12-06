@@ -1,8 +1,9 @@
-import { Login, Register, UpdateUser, userSchema } from '@jp_project/shared'
+import { Login, Register, UpdateCredentials, UpdateUser, userSchema } from '@jp_project/shared'
 import type z from 'zod'
 import * as userRepo from './user.repo'
 import { startSession, endSession, clearSessions } from '../session/session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
+import { sql } from '../../db'
  
 
 const toUser = (u: userRepo.DBUser) => userSchema.parse(u)  // strips password_hash
@@ -58,6 +59,29 @@ export async function deleteUser(id: string, password: string) {
   if (!dbUser || !ok) return false
   await userRepo.removeById(id)
   return true
+}
+
+export async function updateCredentials(id: string, input: UpdateCredentials) {
+  const dbUser = await userRepo.findById(id)
+  const ok = await verifyPassword(input.current_password, dbUser?.password_hash ?? DUMMY_HASH)
+  if (!dbUser || !ok) return { kind: 'bad_password' as const }
+
+  const fields: { email?: string; password_hash?: string } = {}
+  if (input.email !== undefined) fields.email = input.email
+  if (input.new_password !== undefined) fields.password_hash = await hashPassword(input.new_password)
+
+  try {
+    return await sql.begin(async (tx) => {
+      const updated = await userRepo.updateCredentialsById(id, fields, tx)
+      if (!updated) return { kind: 'not_found' as const }
+      await clearSessions(id, tx)
+      const session = await startSession(toUser(updated), tx)
+      return { kind: 'ok' as const, session }
+    })
+  } catch (err) {
+    if (isUniqueViolation(err)) return { kind: 'conflict' as const }
+    throw err
+  }
 }
 
 function isUniqueViolation(err: unknown) {

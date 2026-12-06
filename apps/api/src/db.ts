@@ -1,8 +1,9 @@
-import { sql } from "bun"
+import { sql, type SQL } from "bun"
 import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 
 export { sql }
+export type EXECUTOR = SQL
 
 //@ts-ignore
 const MIGRATIONS_DIR = join(import.meta.dir, "migrations")

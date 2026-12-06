@@ -125,3 +125,67 @@ describe('DELETE /me', () => {
     expect(await sql`select id from sessions`).toHaveLength(0)
   })
 })
+
+describe('PATCH /credentials', () => {
+  test('changes password, revokes old sessions, returns a working new one', async () => {
+    const { token } = await register()
+    const res = await call('/auth/credentials', {
+      method: 'PATCH', token,
+      json: { current_password: alice.password, new_password: 'newpassword123' },
+    })
+    expect(res.status).toBe(200)
+    const fresh = (await res.json()).session_id
+
+    expect((await call('/auth/me', { token })).status).toBe(401)
+    expect((await call('/auth/me', { token: fresh })).status).toBe(200)
+
+    const oldLogin = await call('/auth/login', { method: 'POST', json: { email: alice.email, password: alice.password } })
+    const newLogin = await call('/auth/login', { method: 'POST', json: { email: alice.email, password: 'newpassword123' } })
+    expect(oldLogin.status).toBe(401)
+    expect(newLogin.status).toBe(200)
+  })
+
+  test('401 on wrong current password and nothing changes', async () => {
+    const { token } = await register()
+    const res = await call('/auth/credentials', {
+      method: 'PATCH', token, json: { current_password: 'wrong', new_password: 'newpassword123' },
+    })
+    expect(res.status).toBe(401)
+    expect((await call('/auth/me', { token })).status).toBe(200)
+  })
+
+  test('409 when the new email is taken, and sessions survive', async () => {
+    await register()
+    const { token } = await register({ username: 'bob', email: 'b@x.com' })
+    const res = await call('/auth/credentials', {
+      method: 'PATCH', token, json: { current_password: alice.password, email: 'a@x.com' },
+    })
+    expect(res.status).toBe(409)
+    expect((await call('/auth/me', { token })).status).toBe(200)
+  })
+
+  test('400 when neither email nor new_password is sent', async () => {
+    const { token } = await register()
+    const res = await call('/auth/credentials', {
+      method: 'PATCH', token, json: { current_password: alice.password },
+    })
+    expect(res.status).toBe(400)
+  })
+
+  test("another user's sessions are untouched after a credentials change", async () => {
+    const { token: aliceToken } = await register()
+    const { token: bobToken } = await register({ username: 'bob', email: 'b@x.com' })
+  
+    const res = await call('/auth/credentials', {
+      method: 'PATCH',
+      token: aliceToken,
+      json: { current_password: alice.password, new_password: 'newpassword123' },
+    })
+    expect(res.status).toBe(200)
+  
+    // alice's old session is revoked
+    expect((await call('/auth/me', { token: aliceToken })).status).toBe(401)
+    // bob's session still works
+    expect((await call('/auth/me', { token: bobToken })).status).toBe(200)
+  })
+})

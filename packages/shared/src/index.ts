@@ -41,6 +41,17 @@ export const sessionResponseSchema = z.object({
   expires_at: z.string().datetime(),
 });
 
+export const updateCredentialsSchema = z
+  .object({
+    current_password: z.string().min(1),
+    email: emailSchema.optional(),
+    new_password: passwordSchema.optional(),
+  })
+  .strict()
+  .refine((d) => d.email !== undefined || d.new_password !== undefined, {
+    message: "Nothing to update",
+  });
+
 export { idSchema, type Id } from "./common";
 
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
@@ -49,3 +60,4 @@ export type Login = z.infer<typeof loginSchema>;
 export type User = z.infer<typeof userSchema>;
 export type UpdateUser = z.infer<typeof updateUserSchema>;
 export type DeleteUser = z.infer<typeof deleteUserSchema>;
+export type UpdateCredentials = z.infer<typeof updateCredentialsSchema>;

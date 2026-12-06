@@ -4,6 +4,7 @@ import * as sessionRepo from './session.repo'
 import { idSchema } from '@jp_project/shared'
 import { env } from '../../config/env'
 import * as rateLimitRepo from '../../middleware/rate-limit/rate-limit.repo'
+import { EXECUTOR } from '../../db'
 
 const SESSION_TTL_MS = env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
 
@@ -12,17 +13,18 @@ export const sessionSchema = sessionResponseSchema.extend({
 })
 export type Session = z.infer<typeof sessionSchema>
 
-export async function startSession(user: User): Promise<SessionResponse> {
+export async function startSession(user: User, db? : EXECUTOR): Promise<SessionResponse> {
   const session = sessionSchema.parse({
     session_id: crypto.randomUUID(),
     user_id: user.id,
     expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
   })
-  await sessionRepo.insert(session)
+  await sessionRepo.insert(session, db)
   return sessionResponseSchema.parse(session)
 }
 
-export const clearSessions = sessionRepo.removeAll
+export const clearSessions = (user_id: string, db?: EXECUTOR) =>
+  sessionRepo.removeAll(user_id, db)
 
 export const endSession = sessionRepo.remove
 export const getActiveSession = sessionRepo.findActive

@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { deleteUserSchema, loginSchema, registerSchema, updateUserSchema } from '@jp_project/shared'
+import { deleteUserSchema, loginSchema, registerSchema, updateCredentialsSchema, updateUserSchema } from '@jp_project/shared'
 import * as authService from './auth.service'
 import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
@@ -9,6 +9,7 @@ import { clearSessions } from '../session/session.service'
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
 const deleteUserLimit = rateLimit('deleteUser', {limit: 5, windowMs: 60 * 60 * 1000})
+const credentialsLimit = rateLimit('credentials', { limit: 10, windowMs: 15 * 60 * 1000 })
 
 export const auth = new Hono()
   .post('/login', loginLimit, validate('json', loginSchema), async (c) => {
@@ -46,4 +47,13 @@ export const auth = new Hono()
   .delete('/sessions', requireSession, async (c) => {
     await authService.signoutEverywhere(c.get('session').user_id)
     return c.body(null, 204)
+  })
+  .patch('/credentials', credentialsLimit, requireSession, validate('json', updateCredentialsSchema), async (c) => {
+    const result = await authService.updateCredentials(c.get('session').user_id, c.req.valid('json'))
+    switch (result.kind) {
+      case 'ok': return c.json(result.session, 200)
+      case 'conflict': return c.json({ error: 'Already exists' }, 409)
+      case 'bad_password': return c.json({ error: 'Invalid Credentials' }, 401)
+      case 'not_found': return c.json({ error: 'Unauthorized' }, 401)
+    }
   })
