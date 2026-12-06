@@ -1,7 +1,7 @@
 import { Login, Register, UpdateUser, userSchema } from '@jp_project/shared'
 import type z from 'zod'
 import * as userRepo from './user.repo'
-import { startSession, endSession } from '../session/session.service'
+import { startSession, endSession, clearSessions } from '../session/session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
  
 
@@ -50,6 +50,7 @@ export async function updateProfile(id: string, input: UpdateUser) {
 }
 
 export const signout = endSession
+export const signoutEverywhere = clearSessions
 
 export async function deleteUser(id: string, password: string) {
   const dbUser = await userRepo.findById(id)

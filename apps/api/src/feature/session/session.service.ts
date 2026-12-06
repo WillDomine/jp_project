@@ -22,6 +22,8 @@ export async function startSession(user: User): Promise<SessionResponse> {
   return sessionResponseSchema.parse(session)
 }
 
+export const clearSessions = sessionRepo.removeAll
+
 export const endSession = sessionRepo.remove
 export const getActiveSession = sessionRepo.findActive
 

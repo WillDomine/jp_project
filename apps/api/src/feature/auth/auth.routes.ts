@@ -4,6 +4,7 @@ import * as authService from './auth.service'
 import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
 import { validate } from '../../lib/validate'
+import { clearSessions } from '../session/session.service'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
@@ -41,4 +42,8 @@ export const auth = new Hono()
     if (result.kind === 'conflict') return c.json({ error: 'Already exists' }, 409)
     if (result.kind === 'not_found') return c.json({ error: 'Unauthorized' }, 401)
     return c.json(result.user, 200)
+  })
+  .delete('/sessions', requireSession, async (c) => {
+    await authService.signoutEverywhere(c.get('session').user_id)
+    return c.body(null, 204)
   })
