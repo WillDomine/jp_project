@@ -10,11 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@jp_project/api": "workspace:*",
+    "@jp_project/shared": "workspace:*",
+    "hono": "^4.13.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "hono": "^4.13.23",
-    "@jp_project/shared": "workspace:*",
-    "@jp_project/api": "workspace:*"
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
