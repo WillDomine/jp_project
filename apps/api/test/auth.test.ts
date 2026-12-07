@@ -64,6 +64,7 @@ describe('sessions', () => {
     expect(user.email).toBe(alice.email)
     expect(user.first_name).toBeNull()
     expect(user).not.toHaveProperty('password_hash')
+    expect(user.role).toBe('user')
   })
 
   test('401 with no token, a garbage token, and an unknown token', async () => {
@@ -187,5 +188,52 @@ describe('PATCH /credentials', () => {
     expect((await call('/auth/me', { token: aliceToken })).status).toBe(401)
     // bob's session still works
     expect((await call('/auth/me', { token: bobToken })).status).toBe(200)
+  })
+})
+
+describe('roles', () => {
+  test('register defaults to role user and ignores a role in the body', async () => {
+    const { res, token } = await register({ role: 'admin' })
+    // zod strips unknown keys on register, so either 201 with role user...
+    expect(res.status).toBe(201)
+    const me = await (await call('/auth/me', { token })).json()
+    expect(me.role).toBe('user')
+  })
+
+  test('PATCH /me with role is rejected and the role is unchanged', async () => {
+    const { token } = await register()
+    const res = await call('/auth/me', { method: 'PATCH', token, json: { role: 'admin' } })
+    expect(res.status).toBe(400)
+
+    const me = await (await call('/auth/me', { token })).json()
+    expect(me.role).toBe('user')
+  })
+
+  test('PATCH /me cannot sneak a role in alongside valid fields', async () => {
+    const { token } = await register()
+    const res = await call('/auth/me', {
+      method: 'PATCH', token, json: { first_name: 'Will', role: 'admin' },
+    })
+    expect(res.status).toBe(400)
+    const rows = await sql`select role from users`
+    expect(rows[0].role).toBe('user')
+  })
+
+  test('the database rejects an invalid role', async () => {
+    await register()
+    const err: any = await sql`update users set role = 'superuser'`.catch((e) => e)
+    expect(err.errno).toBe('23514') // check_violation
+  })
+})
+
+describe('admin routes', () => {
+  test('a normal user is rejected', async () => {
+    const { token } = await register()
+    const res = await call('/auth/admin-check', { token })
+    expect([401, 403]).toContain(res.status)
+  })
+
+  test('no token is rejected', async () => {
+    expect((await call('/auth/admin-check')).status).toBe(401)
   })
 })

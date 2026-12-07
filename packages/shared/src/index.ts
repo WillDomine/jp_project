@@ -28,10 +28,11 @@ export const userSchema = z.object({
   username: usernameSchema,
   email: emailSchema,
   first_name: nameSchema.nullable(),
-  last_name: nameSchema.nullable()
+  last_name: nameSchema.nullable(),
+  role: z.enum(["user","admin"])
 });
 
-export const updateUserSchema = userSchema.omit({id:true, email:true}).partial().strict()
+export const updateUserSchema = userSchema.omit({id:true, email:true, role:true}).partial().strict()
   .refine((d) => Object.values(d).some((v) => v !== undefined), {
     message: "Nothing to update",
   });

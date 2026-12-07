@@ -8,29 +8,32 @@ export type DBUser = z.infer<typeof dbUserSchema>
 
 const parse = (row: unknown) => (row ? dbUserSchema.parse(row) : null)
 
+const userColumns = ['id', 'email', 'username', 'password_hash', 'first_name', 'last_name', 'role'] as const
+
 export async function findByEmail(email: string) {
   const [row] = await sql`
-    select id, email, username, password_hash, first_name, last_name from users where email = ${email}`
+    select * from users where email = ${email}`
   return parse(row)
 }
 
 export async function findByUsername(username: string) {
   const [row] = await sql`
-    select id, email, username, password_hash, first_name, last_name from users where username = ${username}`
+    select * from users where username = ${username}`
   return parse(row)
 }
 
 export async function findById(id: string) {
   const [row] = await sql`
-    select id, email, username, password_hash, first_name, last_name from users where id = ${id}`
+    select * from users where id = ${id}`
   return parse(row)
 }
 
-export async function insert(u: DBUser) {
+export async function insert(u: Omit<DBUser, 'role'> & { role?: DBUser['role'] }) {
+  const role = u.role ?? 'user'
   await sql`
-    insert into users (id, email, username, password_hash, first_name, last_name)
-    values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash}, ${u.first_name}, ${u.last_name})`
-  return u
+    insert into users (id, email, username, password_hash, first_name, last_name, role)
+    values (${u.id}, ${u.email}, ${u.username}, ${u.password_hash}, ${u.first_name}, ${u.last_name}, ${role})`
+  return { ...u, role }
 }
 
 export async function updateById(id: string, fields: UpdateUser) {
@@ -40,7 +43,7 @@ export async function updateById(id: string, fields: UpdateUser) {
   const [row] = await sql`
     update users set ${sql(defined)}
     where id = ${id}
-    returning id, email, username, first_name, last_name, password_hash`
+    returning *`
   return parse(row)
 }
 
@@ -58,6 +61,6 @@ export async function updateCredentialsById(
   const [row] = await db`
     update users set ${db(fields)}
     where id = ${id}
-    returning id, email, username, first_name, last_name, password_hash`
+    returning *`
   return parse(row)
 }

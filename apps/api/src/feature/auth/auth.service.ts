@@ -26,7 +26,7 @@ export async function register({ username, email, password, first_name, last_nam
       username,
       password_hash: await hashPassword(password),
       first_name: first_name ?? null,
-      last_name: last_name ?? null
+      last_name: last_name ?? null,
     })
     return { kind: 'ok' as const, session: await startSession(toUser(dbUser)) }
   } catch (err) {
