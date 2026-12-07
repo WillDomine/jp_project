@@ -1,10 +1,12 @@
 import './App.css'
-import { registerUser } from './routes/auth'
+import { useNavigate } from 'react-router'
 
 function App() {
+  const navigate = useNavigate()
+
   return (
     <>
-      <button onClick={async () => registerUser({email: "willdomine@outlook.com", username: "specdomino", password: "abcd1234", first_name: "Will", last_name: "Domine"})}>Click to register</button>
+      <button onClick={() => navigate('/signin')}>Click to register</button>
     </>
   )
 }
