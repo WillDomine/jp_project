@@ -61,7 +61,7 @@ function SignIn() {
 
       if (res.ok) {
         await refresh()
-        navigate('/')
+        navigate('/home', { replace: true })
         return
       }
 
