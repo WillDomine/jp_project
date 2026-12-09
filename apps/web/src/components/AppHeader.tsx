@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { useAuth } from '@/AuthContext'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { usePrefs } from '@/preferences'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,6 +14,7 @@ import { useNavigate } from 'react-router'
 
 function AppHeader() {
   const { user } = useAuth()
+  const { avatars } = usePrefs()
   const navigate = useNavigate()
 
   // First + last initial, falling back to the username
@@ -60,6 +62,7 @@ function AppHeader() {
           className="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Avatar>
+            <AvatarImage src={user ? avatars[user.id] : undefined} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         </button>

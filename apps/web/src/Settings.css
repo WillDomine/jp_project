@@ -10,6 +10,6 @@
   font-weight: 600;
 }
 
-.settings p {
+.settings > p {
   color: var(--muted-foreground);
 }
