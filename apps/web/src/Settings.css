@@ -1,0 +1,15 @@
+.settings {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.settings h1 {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.settings p {
+  color: var(--muted-foreground);
+}

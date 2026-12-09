@@ -6,6 +6,7 @@ import SignIn from './SignIn.tsx'
 import Home from './Home.tsx'
 import { AuthProvider } from './AuthContext.tsx'
 import { GuestRoute, ProtectedRoute } from './RouteGuards.tsx'
+import Settings from './Settings.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
 
           <Route element={<GuestRoute />}>

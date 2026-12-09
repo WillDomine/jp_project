@@ -8,11 +8,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-
 import { NAV_LINKS } from '@/navLinks'
+import { useNavigate } from 'react-router'
 
 function AppHeader() {
   const { user } = useAuth()
+  const navigate = useNavigate()
 
   // First + last initial, falling back to the username
   const initials = (
@@ -54,6 +55,7 @@ function AppHeader() {
         {/* Will open settings once that page exists */}
         <button
           type="button"
+          onClick={() => navigate('/settings')}
           aria-label="Settings"
           className="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
