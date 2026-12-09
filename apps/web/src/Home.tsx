@@ -14,7 +14,7 @@ function Home() {
             <button
               key={label}
               type="button"
-              className="flex min-h-44 cursor-pointer flex-col justify-end gap-2 rounded-xl border bg-card p-6 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="flex min-h-44 cursor-pointer flex-col justify-end gap-2 rounded-xl border bg-card p-6 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="text-xl font-semibold">{label}</span>
               <span className="text-muted-foreground">{description}</span>
