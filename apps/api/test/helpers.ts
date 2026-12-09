@@ -4,6 +4,7 @@ import { sql } from '../src/db'
 // `token` is the raw "name=value" pair from Set-Cookie, sent back as the Cookie header.
 type Opts = { method?: string; json?: unknown; token?: string }
 
+
 export const call = (path: string, { method = 'GET', json, token }: Opts = {}) =>
   app.request(`/api${path}`, {
     method,
@@ -33,4 +34,18 @@ export async function register(overrides: Record<string, unknown> = {}) {
 
 export async function makeAdmin(email = alice.email) {
   await sql`update users set role = 'admin' where email = ${email}`
+}
+
+export async function makeCurriculum(o: { slug?: string; title?: string; level?: string | null; position?: number } = {}) {
+  const id = Bun.randomUUIDv7()
+  await sql`
+    insert into curriculums (id, slug, title, level, position)
+    values (${id}, ${o.slug ?? 'n5'}, ${o.title ?? 'JLPT N5'}, ${o.level ?? null}, ${o.position ?? 0})`
+  return id
+}
+
+export async function registerAdmin() {
+  const { token } = await register()
+  await makeAdmin()
+  return token
 }
