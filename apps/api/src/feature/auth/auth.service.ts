@@ -4,7 +4,7 @@ import * as userRepo from './user.repo'
 import { startSession, endSession, clearSessions } from '../session/session.service'
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
 import { sql } from '../../db'
- 
+import { isUniqueViolation } from '../../lib/db-errors'
 
 const toUser = (u: userRepo.DBUser) => userSchema.parse(u)  // strips password_hash
 
@@ -84,6 +84,8 @@ export async function updateCredentials(id: string, input: UpdateCredentials) {
   }
 }
 
-function isUniqueViolation(err: unknown) {
-  return (err as { errno?: string })?.errno === '23505'
+export async function confirmPassword(id: string, password: string): Promise<boolean> {
+  const dbUser = await userRepo.findById(id)
+  const ok = await verifyPassword(password, dbUser?.password_hash ?? DUMMY_HASH)
+  return !!dbUser && ok
 }
