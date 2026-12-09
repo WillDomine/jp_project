@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-const NAV_LINKS = ['Pathway learning', 'Kana/Kanji', 'Flashcards', 'Sentences']
+import { NAV_LINKS } from '@/navLinks'
 
 function AppHeader() {
   const { user } = useAuth()
@@ -27,7 +27,7 @@ function AppHeader() {
 
       {/* Desktop links */}
       <nav className="hidden items-center gap-1 md:flex">
-        {NAV_LINKS.map((label) => (
+        {NAV_LINKS.map(({ label }) => (
           <Button key={label} type="button" variant="ghost">
             {label}
           </Button>
@@ -45,7 +45,7 @@ function AppHeader() {
             <Menu />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            {NAV_LINKS.map((label) => (
+            {NAV_LINKS.map(({ label }) => (
               <DropdownMenuItem key={label}>{label}</DropdownMenuItem>
             ))}
           </DropdownMenuContent>
