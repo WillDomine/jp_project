@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NAV_LINKS } from '@/navLinks'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 function AppHeader() {
   const { user } = useAuth()
@@ -26,7 +26,9 @@ function AppHeader() {
 
   return (
     <header className="flex h-16 items-center justify-between border-b px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-6">
-      <span className="font-serif text-2xl font-bold tracking-tight">Hajime!</span>
+      <Link to="/home" className="justify-self-start font-serif text-2xl font-bold tracking-tight">
+        Hajime!
+      </Link>
 
       {/* Desktop links */}
       <nav className="hidden items-center gap-1 md:flex">
