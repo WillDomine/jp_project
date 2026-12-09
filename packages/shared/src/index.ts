@@ -54,6 +54,7 @@ export const updateCredentialsSchema = z
   });
 
 export { idSchema, type Id } from "./common";
+export * from "./pathway";
 
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 export type Register = z.infer<typeof registerSchema>;

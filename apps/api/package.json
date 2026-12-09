@@ -1,6 +1,7 @@
 {
   "name": "@jp_project/api",
   "scripts": {
+    "seed": "bun scripts/seed.ts",
     "dev": "bun run --hot src/index.ts",
     "test": "bun test"
   },
