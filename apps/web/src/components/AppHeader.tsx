@@ -1,0 +1,69 @@
+import { Menu } from 'lucide-react'
+import { useAuth } from '@/AuthContext'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+const NAV_LINKS = ['Pathway learning', 'Kana/Kanji', 'Flashcards', 'Sentences']
+
+function AppHeader() {
+  const { user } = useAuth()
+
+  // First + last initial, falling back to the username
+  const initials = (
+    (user?.first_name?.[0] ?? '') + (user?.last_name?.[0] ?? '') ||
+    user?.username?.[0] ||
+    '?'
+  ).toUpperCase()
+
+  return (
+    <header className="flex h-16 items-center justify-between border-b px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-6">
+      <span className="font-serif text-2xl font-bold tracking-tight">Hajime!</span>
+
+      {/* Desktop links */}
+      <nav className="hidden items-center gap-1 md:flex">
+        {NAV_LINKS.map((label) => (
+          <Button key={label} type="button" variant="ghost">
+            {label}
+          </Button>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-2 justify-self-end">
+        {/* Phone menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />
+            }
+          >
+            <Menu />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {NAV_LINKS.map((label) => (
+              <DropdownMenuItem key={label}>{label}</DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Will open settings once that page exists */}
+        <button
+          type="button"
+          aria-label="Settings"
+          className="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Avatar>
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+        </button>
+      </div>
+    </header>
+  )
+}
+
+export default AppHeader
