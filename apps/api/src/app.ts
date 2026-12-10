@@ -4,7 +4,7 @@ import { auth } from './feature/auth/auth.routes'
 import { logRequest } from './middleware/log'
 import { requestId } from './middleware/request-id'
 import { onError } from './middleware/error'
-import { pathwayAdmin } from './feature/pathway/pathway-admin.routes'
+import { pathwayAdmin } from './feature/pathway-admin/pathway-admin.routes'
 
 const app = new Hono()
   .basePath('/api')

@@ -7,6 +7,10 @@ import * as itemRepo from './item.repo'
 import { slugify, uniqueSlug } from '../../lib/slug'
 import { isUniqueViolation } from '../../lib/db-errors'
 export const listCurriculums = curriculumRepo.list
+import * as reorderRepo from '../pathway-admin/reorder.repo'
+import type { PathwayImport } from '@jp_project/shared'
+import * as importRepo from './import.repo'
+
 
 export async function getCurriculum(id: string) {
   const curriculum = await curriculumRepo.findById(id)
@@ -81,3 +85,19 @@ export async function updateItem(id: string, input: ItemUpdate) {
 }
 
 export const deleteItem = (id: string) => itemRepo.removeById(id)
+
+export const reorderCurriculums = (ids: string[]) => reorderRepo.reorderCurriculums(ids)
+export const reorderLessons = (curriculumId: string, ids: string[]) => reorderRepo.reorderLessons(curriculumId, ids)
+export const reorderItems = (lessonId: string, ids: string[]) => reorderRepo.reorderItems(lessonId, ids)
+
+export async function importPathway(data: PathwayImport) {
+  try {
+    return { kind: 'ok' as const, summary: await importRepo.importPathway(data) }
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      const constraint = (err as { constraint?: string }).constraint ?? 'unknown'
+      return { kind: 'conflict' as const, constraint }
+    }
+    throw err
+  }
+}

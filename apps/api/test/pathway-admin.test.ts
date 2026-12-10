@@ -195,3 +195,107 @@ describe('items', () => {
     expect((await call(`/admin/pathway/lessons/${lessonId}/items`, { method: 'POST', token: bob, json: cat })).status).toBe(403)
   })
 })
+
+describe('reorder', () => {
+  const orderOf = async (table: 'curriculums' | 'lessons' | 'items', parent?: string) => {
+    const rows =
+      table === 'curriculums' ? await sql`select slug as k from curriculums order by position, created_at`
+      : table === 'lessons' ? await sql`select slug as k from lessons where curriculum_id = ${parent!} order by position`
+      : await sql`select text as k from items where lesson_id = ${parent!} order by position`
+    return rows.map((r: any) => r.k)
+  }
+
+  async function lessonsSetup() {
+    const token = await registerAdmin()
+    const cid = await makeCurriculum()
+    const ids: string[] = []
+    for (const title of ['A', 'B', 'C']) {
+      const l = await (await call(`/admin/pathway/curriculums/${cid}/lessons`, { method: 'POST', token, json: { title } })).json() as any
+      ids.push(l.id)
+    }
+    return { token, cid, ids }
+  }
+
+  test('lessons: reversing the order works', async () => {
+    const { token, cid, ids } = await lessonsSetup()
+    const res = await call(`/admin/pathway/curriculums/${cid}/lessons/order`, {
+      method: 'PUT', token, json: { ids: [...ids].reverse() },
+    })
+    expect(res.status).toBe(204)
+    expect(await orderOf('lessons', cid)).toEqual(['c', 'b', 'a'])
+    const positions = await sql`select position from lessons where curriculum_id = ${cid} order by position`
+    expect(positions.map((r: any) => r.position)).toEqual([0, 1, 2])
+  })
+
+  test('lessons: partial, extra, duplicate, and foreign ids are rejected and nothing changes', async () => {
+    const { token, cid, ids } = await lessonsSetup()
+    const otherCid = await makeCurriculum({ slug: 'other', title: 'Other', position: 1 })
+    const foreign = await (await call(`/admin/pathway/curriculums/${otherCid}/lessons`, {
+      method: 'POST', token, json: { title: 'Z' },
+    })).json() as any
+
+    const url = `/admin/pathway/curriculums/${cid}/lessons/order`
+    const bad = [
+      [ids[0], ids[1]],                              // partial
+      [...ids, crypto.randomUUID()],                 // extra
+      [ids[0], ids[0], ids[1]],                      // duplicate
+      [ids[0], ids[1], foreign.id],                  // another curriculum's lesson
+    ]
+    for (const body of bad) {
+      expect((await call(url, { method: 'PUT', token, json: { ids: body } })).status).toBe(400)
+    }
+    expect(await orderOf('lessons', cid)).toEqual(['a', 'b', 'c'])
+  })
+
+  test('lessons: 404 for an unknown curriculum', async () => {
+    const { token, ids } = await lessonsSetup()
+    const res = await call(`/admin/pathway/curriculums/${crypto.randomUUID()}/lessons/order`, {
+      method: 'PUT', token, json: { ids },
+    })
+    expect(res.status).toBe(404)
+  })
+
+  test('items: swap works', async () => {
+    const { token, ids } = await lessonsSetup()
+    const lessonId = ids[0]
+    const itemIds: string[] = []
+    for (const [text, reading, meaning] of [['猫', 'ねこ', 'cat'], ['犬', 'いぬ', 'dog']]) {
+      const item = await (await call(`/admin/pathway/lessons/${lessonId}/items`, {
+        method: 'POST', token, json: { type: 'word', text, reading, meaning },
+      })).json() as any
+      itemIds.push(item.id)
+    }
+    const res = await call(`/admin/pathway/lessons/${lessonId}/items/order`, {
+      method: 'PUT', token, json: { ids: [itemIds[1], itemIds[0]] },
+    })
+    expect(res.status).toBe(204)
+    expect(await orderOf('items', lessonId)).toEqual(['犬', '猫'])
+  })
+
+  test('items: mismatched ids are rejected', async () => {
+    const { token, ids } = await lessonsSetup()
+    const res = await call(`/admin/pathway/lessons/${ids[0]}/items/order`, {
+      method: 'PUT', token, json: { ids: [crypto.randomUUID()] },
+    })
+    expect(res.status).toBe(400)
+  })
+
+  test('curriculums: reorder works and a partial list is rejected', async () => {
+    const token = await registerAdmin()
+    const a = await makeCurriculum({ slug: 'a', title: 'A', position: 0 })
+    const b = await makeCurriculum({ slug: 'b', title: 'B', position: 1 })
+    const c = await makeCurriculum({ slug: 'c', title: 'C', position: 2 })
+
+    expect((await call('/admin/pathway/curriculums/order', { method: 'PUT', token, json: { ids: [a, b] } })).status).toBe(400)
+    expect(await orderOf('curriculums')).toEqual(['a', 'b', 'c'])
+
+    expect((await call('/admin/pathway/curriculums/order', { method: 'PUT', token, json: { ids: [c, a, b] } })).status).toBe(204)
+    expect(await orderOf('curriculums')).toEqual(['c', 'a', 'b'])
+  })
+
+  test('a normal user cannot reorder', async () => {
+    const { token } = await register()
+    const res = await call('/admin/pathway/curriculums/order', { method: 'PUT', token, json: { ids: [crypto.randomUUID()] } })
+    expect(res.status).toBe(403)
+  })
+})
