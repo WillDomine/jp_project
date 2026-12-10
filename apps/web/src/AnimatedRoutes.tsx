@@ -1,0 +1,36 @@
+import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import SignIn from './SignIn.tsx'
+import Home from './Home.tsx'
+import Settings from './Settings.tsx'
+import { GuestRoute, ProtectedRoute } from './RouteGuards.tsx'
+
+function AnimatedRoutes() {
+  const location = useLocation()
+  const [shownLocation, setShownLocation] = useState(location) // the page on screen
+  const leaving = location.pathname !== shownLocation.pathname
+
+  return (
+    <div
+      className={leaving ? 'page-fade-out' : 'page-fade-in'}
+      onAnimationEnd={(e) => {
+        // ignore animations from elements inside the page
+        if (leaving && e.target === e.currentTarget) setShownLocation(location)
+      }}
+    >
+      <Routes location={shownLocation}>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Navigate to="/home" replace />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
+
+        <Route element={<GuestRoute />}>
+          <Route path="/signin" element={<SignIn />} />
+        </Route>
+      </Routes>
+    </div>
+  )
+}
+
+export default AnimatedRoutes
