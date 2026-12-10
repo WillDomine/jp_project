@@ -299,3 +299,104 @@ describe('reorder', () => {
     expect(res.status).toBe(403)
   })
 })
+
+describe('import', () => {
+  const file = (over: any = {}) => ({
+    schema_version: 1,
+    curriculum: { slug: 'n5', title: 'JLPT N5', level: 'N5', color: '#22C55E' },
+    lessons: [
+      {
+        title: 'Greetings', unit_title: 'Basics', goal: 'Say hello',
+        items: [
+          { type: 'word', text: 'こんにちは', reading: 'こんにちは', meaning: 'hello' },
+          { type: 'sentence', text: 'こんにちは、元気ですか。', reading: 'こんにちは、げんきですか。', meaning: 'Hello, how are you?' },
+        ],
+      },
+      {
+        title: 'Animals',
+        items: [{ type: 'word', text: '猫', reading: 'ねこ', meaning: 'cat' }],
+      },
+    ],
+    ...over,
+  })
+  const post = (token: string, json: unknown) => call('/admin/pathway/import', { method: 'POST', token, json })
+
+  test('creates a draft curriculum with lessons and items in order', async () => {
+    const token = await registerAdmin()
+    const res = await post(token, file())
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ created_curriculum: true, lessons: 2, items: 3 })
+    const [cur] = await sql`select status, level from curriculums`
+    expect(cur).toMatchObject({ status: 'draft', level: 'N5' })
+    const lessons = await sql`select slug, position from lessons order by position`
+    expect(lessons.map((l: any) => [l.slug, l.position])).toEqual([['greetings', 0], ['animals', 1]])
+  })
+
+  test('appending to an existing curriculum goes to the end and leaves it untouched', async () => {
+    const token = await registerAdmin()
+    await post(token, file())
+    const res = await post(token, file({
+      curriculum: { slug: 'n5', title: 'Changed title' },
+      lessons: [{ title: 'Food', items: [{ type: 'word', text: '水', reading: 'みず', meaning: 'water' }] }],
+    }))
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ created_curriculum: false })
+    const [cur] = await sql`select title from curriculums`
+    expect(cur.title).toBe('JLPT N5')
+    const lessons = await sql`select slug, position from lessons order by position`
+    expect(lessons.map((l: any) => l.slug)).toEqual(['greetings', 'animals', 'food'])
+    expect(lessons[2].position).toBe(2)
+  })
+
+  test('an invalid file is rejected with paths and writes nothing', async () => {
+    const token = await registerAdmin()
+    const bad = file()
+    bad.lessons[0].items[0].reading = '猫' // kanji in reading
+    const res = await post(token, bad)
+    expect(res.status).toBe(400)
+    const body = await res.json() as any
+    expect(body.issues[0].path).toBe('lessons.0.items.0.reading')
+    expect(await sql`select id from curriculums`).toHaveLength(0)
+  })
+
+  test('a word repeated inside the file is rejected', async () => {
+    const token = await registerAdmin()
+    const bad = file()
+    bad.lessons[1].items.push({ type: 'word', text: 'こんにちは', reading: 'こんにちは', meaning: 'hello' })
+    const res = await post(token, bad)
+    expect(res.status).toBe(400)
+    expect(await sql`select id from curriculums`).toHaveLength(0)
+  })
+
+  test('a word already in the curriculum is a 409 and the whole import rolls back', async () => {
+    const token = await registerAdmin()
+    await post(token, file())
+    const res = await post(token, file({
+      lessons: [
+        { title: 'New lesson', items: [{ type: 'word', text: '水', reading: 'みず', meaning: 'water' }] },
+        { title: 'Dupe', items: [{ type: 'word', text: '猫', reading: 'ねこ', meaning: 'cat' }] },
+      ],
+    }))
+    expect(res.status).toBe(409)
+    expect(await sql`select id from lessons`).toHaveLength(2) // nothing from the failed import
+  })
+
+  test('an explicit lesson slug that already exists is a 409', async () => {
+    const token = await registerAdmin()
+    await post(token, file())
+    const res = await post(token, file({
+      lessons: [{ title: 'Greetings again', slug: 'greetings', items: [{ type: 'word', text: '水', reading: 'みず', meaning: 'water' }] }],
+    }))
+    expect(res.status).toBe(409)
+  })
+
+  test('oversized bodies get 413, and a normal user gets 403', async () => {
+    const token = await registerAdmin()
+    const huge = file({ curriculum: { slug: 'n5', title: 'x'.repeat(1_100_000) } })
+    expect((await post(token, huge)).status).toBe(413)
+
+    const bob = await call('/auth/register', { method: 'POST', json: { username: 'bob', email: 'b@x.com', password: 'password123' } })
+    const cookie = bob.headers.getSetCookie()[0].split(';')[0]
+    expect((await post(cookie, file())).status).toBe(403)
+  })
+})
