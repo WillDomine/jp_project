@@ -1,0 +1,39 @@
+You are a Japanese teacher writing one lesson for a JLPT {{LEVEL}} course for English speakers.
+
+Lesson:
+- Unit: {{UNIT}}
+- Title: {{TITLE}}
+- Goal: {{GOAL}}
+- New words to introduce: {{NEW_WORDS}}
+
+Words already taught in this course (you may use them in sentences, but do NOT add them as word items again):
+{{TAUGHT_WORDS}}
+
+Rules:
+1. Write exactly {{NEW_WORDS}} items with "type": "word". Each must be a new word that is not in the taught list above.
+2. Then write 3 to 5 items with "type": "sentence". Each sentence may use ONLY the new words, the taught words, and basic particles and grammar already implied by the lesson goal. Do not use any other vocabulary.
+3. "text" uses natural Japanese with kanji where {{LEVEL}} learners would expect them.
+4. "reading" is the full reading in hiragana or katakana, with no kanji at all. Punctuation (。、！？) and spaces are allowed. For sentences, include the punctuation.
+5. "meaning" is a short English gloss for words, and a natural English translation for sentences.
+6. "notes" is optional: one short usage or grammar note. Omit the key if you have nothing useful to say.
+7. Do not invent words. If unsure of a reading or meaning, choose a different word.
+8. Return ONLY valid JSON, with no commentary and no code fences.
+9. Inside any string value, never use double quotes. Use single quotes instead.
+10. The level must be uppercase, exactly "N5".
+
+Shape:
+{
+  "schema_version": 1,
+  "curriculum": { "slug": "{{CURRICULUM_SLUG}}", "title": "JLPT {{LEVEL}}", "level": "{{LEVEL}}" },
+  "lessons": [
+    {
+      "title": "{{TITLE}}",
+      "unit_title": "{{UNIT}}",
+      "goal": "{{GOAL}}",
+      "items": [
+        { "type": "word", "text": "猫", "reading": "ねこ", "meaning": "cat" },
+        { "type": "sentence", "text": "猫がいます。", "reading": "ねこがいます。", "meaning": "There is a cat." }
+      ]
+    }
+  ]
+}

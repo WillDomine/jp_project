@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { resetDB, sql } from '../src/db'
-import { alice, call, register } from './helpers'
+import { alice, call, register, sessionFrom } from './helpers'
 
 beforeEach(resetDB)
 
@@ -32,6 +32,13 @@ describe('register', () => {
     const body = await res.json()
     expect(body.error).toBe('Validation failed')
     expect(body.issues.map((i: any) => i.path).sort()).toEqual(['email', 'password', 'username'])
+  })
+  
+  test('signout clears the cookie', async () => {
+    const { token } = await register()
+    const res = await call('/auth/signout', { method: 'DELETE', token })
+    expect(res.status).toBe(204)
+    expect(res.headers.getSetCookie().join(';')).toMatch(/session=;|Max-Age=0|Expires=/i)
   })
 })
 
@@ -135,8 +142,8 @@ describe('PATCH /credentials', () => {
       json: { current_password: alice.password, new_password: 'newpassword123' },
     })
     expect(res.status).toBe(200)
-    const fresh = (await res.json()).session_id
-
+    const fresh = sessionFrom(res)
+    
     expect((await call('/auth/me', { token })).status).toBe(401)
     expect((await call('/auth/me', { token: fresh })).status).toBe(200)
 

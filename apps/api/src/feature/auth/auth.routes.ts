@@ -17,12 +17,13 @@ const requireAdminSession = requireSession(true);
 const SESSION_COOKIE = '__Host-session'
 
 function createSessionCookie(c: Context, session: SessionResponse) {
+  const seconds = Math.floor((new Date(session.expires_at).getTime() - Date.now()) / 1000)
   setCookie(c, SESSION_COOKIE, session.session_id, {
     httpOnly: true,
     secure: true,
     sameSite: 'Lax' as const,
     path: '/',
-    maxAge: 60 * 60 * 24,
+    maxAge: Math.max(0, seconds),
   })
 }
 

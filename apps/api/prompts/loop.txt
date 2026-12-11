@@ -1,0 +1,7 @@
+The loop
+Run the outline prompt for a level, review the result by hand, and keep it as outline.json.
+For each outline lesson, run bun scripts/taught.ts n5 and paste its output into the lesson prompt along with that lesson's details.
+Save the AI's JSON as lessons/n5-03.json.
+Run bun scripts/validate.ts lessons/n5-03.json --db. Fix the file or re-prompt until it's clean.
+Upload it through POST /admin/pathway/import, then spot-check the draft in the admin pane.
+When the curriculum is done and reviewed, PATCH its status to published.
