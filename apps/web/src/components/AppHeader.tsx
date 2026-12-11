@@ -32,8 +32,8 @@ function AppHeader() {
 
       {/* Desktop links */}
       <nav className="hidden items-center gap-1 md:flex">
-        {NAV_LINKS.map(({ label }) => (
-          <Button key={label} type="button" variant="ghost">
+        {NAV_LINKS.map(({ label, to }) => (
+          <Button key={label} type="button" variant="ghost" onClick={() => to && navigate(to)}>
             {label}
           </Button>
         ))}
@@ -50,8 +50,10 @@ function AppHeader() {
             <Menu />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            {NAV_LINKS.map(({ label }) => (
-              <DropdownMenuItem key={label}>{label}</DropdownMenuItem>
+            {NAV_LINKS.map(({ label, to }) => (
+              <DropdownMenuItem key={label} onClick={() => to && navigate(to)}>
+                {label}
+              </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>

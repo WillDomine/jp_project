@@ -1,7 +1,8 @@
-export const NAV_LINKS = [
+export const NAV_LINKS: { label: string; description: string; to?: string }[] = [
   {
     label: 'Pathway learning',
     description: 'Follow step-by-step lessons that build on each other.',
+    to: '/pathways',
   },
   {
     label: 'Kana/Kanji',

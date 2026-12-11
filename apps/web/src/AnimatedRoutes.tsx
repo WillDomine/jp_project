@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import SignIn from './SignIn.tsx'
 import Home from './Home.tsx'
 import Settings from './Settings.tsx'
+import Pathways from './Pathways.tsx'
 import { GuestRoute, ProtectedRoute } from './RouteGuards.tsx'
 
 function AnimatedRoutes() {
@@ -23,6 +24,7 @@ function AnimatedRoutes() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<Home />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pathways" element={<Pathways />} />
         </Route>
 
         <Route element={<GuestRoute />}>
