@@ -1319,3 +1319,75 @@
     display: none;
   }
 }
+
+/* ---------- Teaching step (before the quiz) -------------------------------- */
+
+.pw-prompt.pw-learn {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-learn-reading {
+  font-family: var(--pw-jp-font);
+  font-size: calc(var(--pw-jp-size) * 1.1);
+  color: var(--muted-foreground);
+}
+
+.pw-learn-romaji {
+  font-size: 1.05rem;
+}
+
+.pw-learn-meaning {
+  margin-top: 10px;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.pw-learn-note {
+  margin: 0;
+  padding: 0 6px;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.pw-learn-goal {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pw-examples {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-examples li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.pw-examples .pw-jp {
+  font-family: var(--pw-jp-font);
+  font-size: calc(var(--pw-jp-size) * 0.9);
+  font-weight: 600;
+}
+
+.pw-examples em {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-style: normal;
+  color: var(--muted-foreground);
+}

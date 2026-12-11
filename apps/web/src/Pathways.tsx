@@ -1006,6 +1006,140 @@ function Session({
 }
 
 /* ------------------------------------------------------------------ */
+/* Teaching step: meet the words, then the lesson goal, before the quiz */
+/* ------------------------------------------------------------------ */
+
+// Romaji for a whole sentence. Goes through tokenize/tokenRomaji (not toRomaji
+// directly) so particles read right: は -> "wa", ではありません -> "dewa arimasen"
+function sentenceRomaji(sentence: LessonItem, words: LessonItem[]): string {
+  const readings = new Map(words.map((w) => [w.text, w.reading]))
+  return tokenize(
+    sentence.text,
+    words.map((w) => w.text),
+  )
+    .map((t) => tokenRomaji(t, readings.get(t)) ?? t)
+    .join(' ')
+}
+
+function Intro({
+  lesson,
+  onStart,
+  onExit,
+}: {
+  lesson: LessonDetail
+  onStart: () => void
+  onExit: () => void
+}) {
+  const { romaji } = usePrefs()
+  const words = useMemo(() => lesson.items.filter((i) => i.type === 'word'), [lesson.items])
+  const sentences = useMemo(() => lesson.items.filter((i) => i.type === 'sentence'), [lesson.items])
+  const steps = words.length + (lesson.goal ? 1 : 0) // one card per word, then the goal
+  const [step, setStep] = useState(0)
+  const last = step === steps - 1
+  const word = words[step] // undefined once we reach the goal card
+  const progress = ((step + 1) / steps) * 100
+
+  const next = () => (last ? onStart() : setStep((s) => s + 1))
+  const back = () => setStep((s) => Math.max(0, s - 1))
+
+  // Enter / → next, ← back, Esc closes (nothing to lose yet, so no confirm)
+  const handler = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      next()
+    } else if (e.key === 'ArrowLeft') back()
+    else if (e.key === 'Escape') onExit()
+  }
+  const latest = useRef(handler)
+  useEffect(() => {
+    latest.current = handler
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => latest.current(e)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  return (
+    <div className="pw-player" role="dialog" aria-modal="true" aria-label={lesson.title}>
+      <div className="pw-player-top">
+        <button type="button" className="pw-close" aria-label="Close" onClick={onExit}>
+          <X />
+        </button>
+        <div
+          className="pw-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+        >
+          <i style={{ '--p': `${progress}%` } as CSSProperties} />
+        </div>
+      </div>
+
+      <div className="pw-player-body">
+        <div className="pw-q" key={step}>
+          {word ? (
+            <>
+              <Kicker>Meet the words</Kicker>
+              <h2 className="pw-title">
+                Word {step + 1} of {words.length}
+              </h2>
+              <div className="pw-prompt pw-learn">
+                <span className="pw-jp-big">{word.text}</span>
+                {word.reading !== word.text && (
+                  <span className="pw-learn-reading">{word.reading}</span>
+                )}
+                <span className="pw-romaji pw-learn-romaji">{toRomaji(word.reading)}</span>
+                <strong className="pw-learn-meaning">{word.meaning}</strong>
+              </div>
+              {word.notes && <p className="pw-learn-note">{word.notes}</p>}
+            </>
+          ) : (
+            <>
+              <Kicker>How it fits together</Kicker>
+              <h2 className="pw-title">In this lesson</h2>
+              <div className="pw-prompt">
+                <p className="pw-learn-goal">{lesson.goal}</p>
+              </div>
+              <ul className="pw-examples">
+                {sentences.map((s) => (
+                  <li key={s.id}>
+                    <span className="pw-jp">{s.text}</span>
+                    {romaji && <span className="pw-romaji">{sentenceRomaji(s, words)}</span>}
+                    <span>{s.meaning}</span>
+                    {s.notes && <em>{s.notes}</em>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="pw-foot">
+        <div className="pw-foot-inner">
+          {step > 0 ? (
+            <button type="button" className="pw-btn is-ghost" onClick={back}>
+              Back
+            </button>
+          ) : lesson.completed ? (
+            <button type="button" className="pw-btn is-plain" onClick={onStart}>
+              Skip
+            </button>
+          ) : (
+            <span />
+          )}
+          <button type="button" className="pw-btn" onClick={next}>
+            {last ? 'Start quiz' : 'Next'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Loads a lesson, then hands off to the session                        */
 /* ------------------------------------------------------------------ */
 
@@ -1024,6 +1158,7 @@ function LessonPlayer({
 }) {
   const [lesson, setLesson] = useState<LessonDetail | null>(null)
   const [failed, setFailed] = useState(false)
+  const [introDone, setIntroDone] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -1055,6 +1190,10 @@ function LessonPlayer({
   }, [])
 
   if (lesson && deck.length > 0) {
+    const hasIntro = Boolean(lesson.goal) || lesson.items.some((i) => i.type === 'word')
+    if (hasIntro && !introDone) {
+      return <Intro lesson={lesson} onStart={() => setIntroDone(true)} onExit={onExit} />
+    }
     return (
       <Session
         key={run}
