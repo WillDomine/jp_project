@@ -49,3 +49,15 @@ export async function registerAdmin() {
   await makeAdmin()
   return token
 }
+
+export async function makeLesson(curriculumId: string, slug = 'l1', position = 0) {
+  const id = Bun.randomUUIDv7()
+  await sql`insert into lessons (id, curriculum_id, slug, title, position)
+            values (${id}, ${curriculumId}, ${slug}, ${slug}, ${position})`
+  await sql`insert into items (id, curriculum_id, lesson_id, position, type, text, reading, meaning)
+            values (${Bun.randomUUIDv7()}, ${curriculumId}, ${id}, 0, 'word', ${'猫' + slug}, 'ねこ', 'cat')`
+  return id
+}
+
+export const publish = (id: string) =>
+  sql`update curriculums set status = 'published' where id = ${id}`

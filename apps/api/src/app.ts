@@ -5,14 +5,15 @@ import { logRequest } from './middleware/log'
 import { requestId } from './middleware/request-id'
 import { onError } from './middleware/error'
 import { pathwayAdmin } from './feature/pathway-admin/pathway-admin.routes'
-
+import { pathway } from './feature/pathway/pathway.routes'
 const app = new Hono()
   .basePath('/api')
   .use(requestId)
   .use(logRequest)
   .route('/health', health)
   .route('/auth', auth)
-  .route('admin/pathway', pathwayAdmin)
+  .route('/admin/pathway', pathwayAdmin)
+  .route('/pathway', pathway)
 
 app.onError(onError)
 
