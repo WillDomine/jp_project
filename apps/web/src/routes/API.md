@@ -2,9 +2,23 @@
 
 Base URL: `/api`. All routes below are relative to it, so `/auth/login` means `POST /api/auth/login`.
 
+## Dev setup
+
+On every dev start the API wipes and rebuilds the database, so you always start from the same data:
+
+- The five JLPT curriculums (N5 to N1). Any that contain lessons are **published**; the rest are drafts and hidden from learners.
+- N5 contains the first lesson(s) imported from `apps/api/lessons/`.
+- Two accounts, both with password `password123`:
+  - `admin@example.com` (role `admin`)
+  - `user@example.com` (role `user`)
+
+Because the database resets on each start, anything you create locally disappears on restart. Register extra accounts or create content as needed. This seeding never runs in production.
+
 ## Conventions
 
 **Auth.** Sessions are an HttpOnly cookie (`__Host-session`), set by the server on login, register, and credentials change. The frontend never sees the token. The client must send cookies on every request: `hc<AppType>(url, { init: { credentials: 'include' } })`, or `credentials: 'include'` with `fetch`.
+
+**Session lifetime.** A session lasts 30 days from login (it does not extend with activity). The cookie expires at the same moment. After that, requests return 401 and the user must log in again.
 
 **`__Host-` cookie note.** The cookie is `Secure` and `Path=/`, so browsers only store it over HTTPS (Chrome and Firefox make an exception for `localhost`; Safari does not). If login "works" but `/auth/me` returns 401 in dev, this is the first thing to check.
 
@@ -84,9 +98,6 @@ Delete the account. Body: `{ password }`.
 ### `DELETE /auth/sessions`
 Sign out everywhere. `204`, all of the user's sessions are deleted and the cookie is cleared, so redirect to login.
 
-### `GET /auth/admin-check`
-Throwaway test route. Ignore it, it will be removed.
-
 ---
 
 ## Learner pathway (`/pathway`)
@@ -106,8 +117,9 @@ Published curriculums ordered by `position`:
 The curriculum plus its lessons in order, with the user's completion state:
 ```json
 { "id": "...", "slug": "n5", "title": "...", "color": "#22C55E", "...": "...",
-  "lessons": [{ "id": "...", "slug": "greetings", "title": "Greetings", "unit_title": "Basics",
-                "goal": "Say hello", "position": 0, "completed": false }] }
+  "lessons": [{ "id": "...", "slug": "introducing-yourself", "title": "Introducing Yourself",
+                "unit_title": "Unit 1: Greetings and Self-Introduction",
+                "goal": "...", "position": 0, "completed": false }] }
 ```
 - Group lessons into units in the UI by `unit_title` (nullable). There is no units table.
 - Lesson summaries do not include items. `404` if the slug is unknown or the curriculum is a draft.
@@ -121,6 +133,7 @@ One lesson with its items in order:
               "meaning": "cat", "notes": null }] }
 ```
 - `type` is `"word"` or `"sentence"`. `reading` is kana/romaji only, never kanji.
+- Words come first in a lesson, followed by sentences that use them.
 - **Exercises are built in the frontend** from items (meaning from word, reading, sentence quizzes, etc.). The server doesn't check answers.
 - `404` if missing or the curriculum is a draft.
 
@@ -178,6 +191,7 @@ All PATCH bodies reject unknown keys and empty bodies with `400`. Send `null` to
   ]
 }
 ```
+- `level` must be uppercase (`"N5"`), and the curriculum `slug` is lowercase letters, numbers, and hyphens.
 - Limits: up to 100 lessons per file, up to 100 items per lesson.
 - If the curriculum slug **doesn't exist**, it is created as a **draft**. If it **exists**, lessons are **appended** to the end and the curriculum's own fields in the file are ignored.
 - The whole file is validated first. Any problem returns `400` with `issues` paths (e.g. `lessons.0.items.2.reading`) and **nothing is saved**. Display these so the admin can fix the file.
