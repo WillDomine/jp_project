@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "curriculum": { "slug": "n5", "title": "JLPT N5", "level": "N5" },
+  "lessons": [
+    {
+      "title": "Introducing Yourself",
+      "unit_title": "Unit 1: Greetings and Self-Introduction",
+      "goal": "Say who you and other people are using は, です, ですか, も, の, and ではありません.",
+      "items": [
+        { "type": "word", "text": "私", "reading": "わたし", "meaning": "I, me", "notes": "Used by everyone in polite speech." },
+        { "type": "word", "text": "学生", "reading": "がくせい", "meaning": "student" },
+        { "type": "word", "text": "先生", "reading": "せんせい", "meaning": "teacher" },
+        { "type": "word", "text": "日本人", "reading": "にほんじん", "meaning": "Japanese person", "notes": "人 (じん) after a country name means a person of that nationality." },
+        { "type": "word", "text": "友達", "reading": "ともだち", "meaning": "friend" },
+        { "type": "sentence", "text": "私は学生です。", "reading": "わたしはがくせいです。", "meaning": "I am a student.", "notes": "は (read 'wa') marks the topic; です makes the sentence polite." },
+        { "type": "sentence", "text": "私は日本人ではありません。", "reading": "わたしはにほんじんではありません。", "meaning": "I am not Japanese.", "notes": "ではありません is the polite negative of です. In conversation, じゃありません is also common." },
+        { "type": "sentence", "text": "先生は日本人ですか。", "reading": "せんせいはにほんじんですか。", "meaning": "Is the teacher Japanese?", "notes": "Add か at the end to turn a statement into a question." },
+        { "type": "sentence", "text": "私の友達は日本人です。", "reading": "わたしのともだちはにほんじんです。", "meaning": "My friend is Japanese.", "notes": "の links two nouns, here showing possession." },
+        { "type": "sentence", "text": "友達も学生です。", "reading": "ともだちもがくせいです。", "meaning": "My friend is also a student.", "notes": "も replaces は and means 'also'." }
+      ]
+    }
+  ]
+}

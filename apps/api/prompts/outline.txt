@@ -1,0 +1,17 @@
+You are a Japanese curriculum designer. Plan a JLPT {{LEVEL}} course for English speakers as an ordered list of small lessons.
+
+Rules:
+- About {{LESSON_COUNT}} lessons. Each introduces {{WORDS_PER_LESSON}} new words (a number from 5 to 10) and has one clear goal.
+- Order by dependency: simple greetings and basic nouns first, then particles and sentence patterns, and only then topics that need earlier vocabulary.
+- Group lessons into units with a short theme name (for example "Greetings", "Food").
+- Cover the standard {{LEVEL}} vocabulary and grammar progressively. Do not repeat a goal.
+- Return ONLY valid JSON, with no commentary and no code fences.
+
+Shape:
+{
+  "schema_version": 1,
+  "curriculum": { "title": "JLPT {{LEVEL}}", "level": "{{LEVEL}}" },
+  "lessons": [
+    { "unit": "Greetings", "title": "Saying hello", "goal": "Introduce basic greetings", "new_words": 8 }
+  ]
+}

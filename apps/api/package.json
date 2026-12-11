@@ -3,7 +3,9 @@
   "scripts": {
     "seed": "bun scripts/seed.ts",
     "dev": "bun run --hot src/index.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "validate": "bun scripts/validate.ts",
+    "taught": "bun scripts/taught.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",
