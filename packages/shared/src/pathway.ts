@@ -1,15 +1,7 @@
 import z from "zod";
-import { idSchema } from "./common";
+import { idSchema, text } from "./common";
 
 // ---------- building blocks ----------
-
-// trim -> NFKC -> length check. Written with pipe so it works on zod v3 and v4.
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .transform((s) => s.normalize("NFKC"))
-    .pipe(z.string().min(1).max(max));
 
 const optionalText = (max: number) => text(max).nullable().optional();
 

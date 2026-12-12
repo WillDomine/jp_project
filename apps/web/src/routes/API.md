@@ -202,9 +202,56 @@ All PATCH bodies reject unknown keys and empty bodies with `400`. Send `null` to
 
 ---
 
+## Flashcards (`/flashcards`)
+
+All require a session (`401` otherwise). A flashcard is just `front` and `back` text. **No study progress is stored**, so build quizzes, matching games, and so on in the frontend from the cards. Cards come back in **no guaranteed order** (shuffle or sort on the client).
+
+**Limits.** 100 decks per user and 200 cards per deck (`409` when exceeded). Creating decks, copying, and adding cards are rate limited (`429`). Text is trimmed and NFKC-normalized; `front`/`back` up to 500 characters, deck `title` up to 255, `description` up to 500.
+
+**Visibility.** A deck is private by default. A public deck can be read and copied by any logged-in user but only edited or deleted by its owner. Someone else's **private** deck returns `404`, the same as a deck that doesn't exist. Responses never include the owner's id or email, only their `username`.
+
+### Decks
+
+- `GET /decks` returns my decks: `[{ id, title, description, is_public, created_at, updated_at, card_count }]`.
+- `POST /decks` body `{ title, description?, is_public? }`. `201` returns the deck. `409` at 100 decks.
+- `GET /decks/:id` returns the deck with its cards if I own it or it is public:
+  ```json
+  { "id": "...", "title": "Verbs", "description": null, "is_public": true,
+    "owner": "alice", "is_owner": false,
+    "cards": [{ "id": "...", "front": "猫", "back": "cat", "created_at": "..." }] }
+  ```
+  Use `is_owner` to show or hide edit controls. `404` for a private deck that isn't mine.
+- `PATCH /decks/:id` owner only. Body, any of `{ title?, description?, is_public? }` (at least one; unknown keys are `400`). Send `null` to clear `description`. Setting `is_public: false` removes it from browse immediately. `404` if not mine.
+- `DELETE /decks/:id` owner only. `204`, and its cards are deleted. `404` if not mine.
+- `POST /decks/:id/copy` copies a public deck (or my own) into my account as a **new private deck** with all its cards. `201` returns the new deck. `404` if I can't see the source, `409` at the 100-deck limit. The copy is independent of the original.
+
+### Browse public decks
+
+`GET /public?q=&page=&limit=`
+- `q` is an optional, case-insensitive title search. `page` starts at 1 (default 1); `limit` defaults to 20, max 100.
+- Newest first:
+  ```json
+  { "items": [{ "id": "...", "title": "Verbs", "description": null,
+                "created_at": "...", "owner": "alice", "card_count": 12 }],
+    "page": 1, "limit": 20, "total": 57 }
+  ```
+- Open a result with `GET /decks/:id`.
+
+### Cards
+
+All owner only; anyone else gets `404`, even on a public deck.
+
+- `POST /decks/:id/cards` body `{ front, back }`. `201` returns `{ id, front, back, created_at }`. `409` if the deck already has 200 cards.
+- `POST /decks/:id/cards/bulk` body `{ "cards": [{ front, back }, ...] }`, 1 to 200 cards, request up to 1 MB. `201` returns `{ added, cards }`. **All or nothing**: any invalid card returns `400` with the path in `issues` (e.g. `cards.3.front`) and nothing is saved, and a request that would push the deck past 200 cards returns `409` and adds nothing. Use this for pasting or importing lists.
+- `PATCH /cards/:id` body, any of `{ front?, back? }`. `200` returns the card.
+- `DELETE /cards/:id` returns `204`.
+
+---
+
 ## Typical flows
 
 - **App load:** `GET /auth/me` → 200 show app, 401 show login.
 - **Login:** `POST /auth/login` → `GET /auth/me`.
 - **Learning:** `GET /pathway/curriculums` → `GET /pathway/curriculums/:slug` → `GET /pathway/lessons/:id` → build exercises → `POST /pathway/lessons/:id/complete`.
 - **Admin content:** import JSON (or create by hand) → review as drafts → `PATCH` curriculum `status: "published"`.
+- **Flashcards:** `GET /flashcards/decks` or `GET /flashcards/public?q=` → `GET /flashcards/decks/:id` → build a quiz from `cards`. Create with `POST /flashcards/decks` then `POST /flashcards/decks/:id/cards/bulk`.

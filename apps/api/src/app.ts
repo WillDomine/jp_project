@@ -6,6 +6,8 @@ import { requestId } from './middleware/request-id'
 import { onError } from './middleware/error'
 import { pathwayAdmin } from './feature/pathway-admin/pathway-admin.routes'
 import { pathway } from './feature/pathway/pathway.routes'
+import { flashcards } from './feature/flashcards/flashcards.routes'
+
 const app = new Hono()
   .basePath('/api')
   .use(requestId)
@@ -14,6 +16,7 @@ const app = new Hono()
   .route('/auth', auth)
   .route('/admin/pathway', pathwayAdmin)
   .route('/pathway', pathway)
+  .route('/flashcards', flashcards)
 
 app.onError(onError)
 
