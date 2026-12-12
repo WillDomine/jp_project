@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "curriculum": { "slug": "n5", "title": "JLPT N5", "level": "N5" },
+  "lessons": [
+    {
+      "title": "Everyday Greetings",
+      "unit_title": "Unit 1: Greetings and Self-Introduction",
+      "goal": "Greet people at different times of day, say thank you and excuse me, and answer yes or no.",
+      "items": [
+        { "type": "word", "text": "おはようございます", "reading": "おはようございます", "meaning": "good morning", "notes": "Polite form. With close friends and family, おはよう is enough." },
+        { "type": "word", "text": "こんにちは", "reading": "こんにちは", "meaning": "hello, good afternoon", "notes": "The last character is written は but read 'wa' here." },
+        { "type": "word", "text": "こんばんは", "reading": "こんばんは", "meaning": "good evening", "notes": "Also ends in は read 'wa'." },
+        { "type": "word", "text": "さようなら", "reading": "さようなら", "meaning": "goodbye", "notes": "Fairly formal and final, used when you will not see someone for a while." },
+        { "type": "word", "text": "ありがとうございます", "reading": "ありがとうございます", "meaning": "thank you", "notes": "Polite form. ありがとう alone is casual." },
+        { "type": "word", "text": "すみません", "reading": "すみません", "meaning": "excuse me, sorry", "notes": "Used to get someone's attention or to apologize lightly." },
+        { "type": "word", "text": "はい", "reading": "はい", "meaning": "yes" },
+        { "type": "word", "text": "いいえ", "reading": "いいえ", "meaning": "no" },
+        { "type": "sentence", "text": "先生、おはようございます。", "reading": "せんせい、おはようございます。", "meaning": "Good morning, teacher.", "notes": "In Japanese you can address someone by title, with a comma after it." },
+        { "type": "sentence", "text": "こんにちは、私は学生です。", "reading": "こんにちは、わたしはがくせいです。", "meaning": "Hello, I am a student.", "notes": "A greeting often comes before a self-introduction." },
+        { "type": "sentence", "text": "すみません、先生は日本人ですか。", "reading": "すみません、せんせいはにほんじんですか。", "meaning": "Excuse me, is the teacher Japanese?", "notes": "すみません is a polite way to start a question to someone." },
+        { "type": "sentence", "text": "はい、ありがとうございます。", "reading": "はい、ありがとうございます。", "meaning": "Yes, thank you.", "notes": "A common reply when accepting an offer." },
+        { "type": "sentence", "text": "いいえ、私は先生ではありません。", "reading": "いいえ、わたしはせんせいではありません。", "meaning": "No, I am not a teacher.", "notes": "いいえ can also mean 'not at all' in reply to thanks." }
+      ]
+    }
+  ]
+}
