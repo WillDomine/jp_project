@@ -45,3 +45,14 @@
 .fc-options button { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
 .fc-options button:hover { background: var(--accent); }
 .fc-prompt rt { font-size: 0.4em; color: var(--muted-foreground); }
+.fc-main > * { animation: fc-in 250ms ease-out; }
+.fc-card.fc-leaving { animation: fc-out 180ms ease-in forwards; }
+.fc button { transition: background-color 150ms ease-in-out, opacity 150ms ease-in-out; }
+
+@keyframes fc-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fc-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* Near-instant rather than none, so the fade-out still finishes and moves on */
+@media (prefers-reduced-motion: reduce) {
+  .fc-main > *, .fc-card.fc-leaving { animation-duration: 1ms; }
+}

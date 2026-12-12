@@ -274,6 +274,7 @@ function Study({ deck, progress, onReview, done }: {
   const [turn, setTurn] = useState(0)
   const [typed, setTyped] = useState('')
   const [result, setResult] = useState<boolean | null>(null)
+  const [pending, setPending] = useState<boolean | null>(null) // answer waiting for result
 
   const current = queue[turn]
   // Wrong choices come from the same deck
@@ -321,7 +322,16 @@ function Study({ deck, progress, onReview, done }: {
         <span>{queue.length - turn} left</span>
       </div>
 
-      <div className="fc-card" data-result={result === null ? undefined : result}>
+            <div
+        key={turn}
+        className={pending === null ? 'fc-card' : 'fc-card fc-leaving'}
+        data-result={result === null ? undefined : result}
+        onAnimationEnd={(e) => {
+          if (pending === null || e.target !== e.currentTarget) return
+          next(pending)
+          setPending(null)
+        }}
+      >
         <Meter level={level} />
                 <p className={mode === 'produce' ? 'fc-prompt' : 'fc-prompt fc-jp'}>
           {mode === 'produce' ? (
@@ -343,13 +353,13 @@ function Study({ deck, progress, onReview, done }: {
 
       {result !== null ? (
         <div className="fc-row fc-center">
-          <button type="button" className="fc-btn" autoFocus onClick={() => next(result)}>Continue</button>
+          <button type="button" className="fc-btn" autoFocus onClick={() => setPending(result)}>Continue</button>
           {!result && mode !== 'choose' && (
-            <button type="button" className="fc-link" onClick={() => next(true)}>I was right</button>
+            <button type="button" className="fc-link" onClick={() => setPending(true)}>I was right</button>
           )}
         </div>
       ) : mode === 'choose' ? (
-        <div className="fc-options">
+        <div key={turn} className="fc-options">
           {options.map((o) => <button key={o} type="button" onClick={() => answer(o)}>{o}</button>)}
         </div>
       ) : (
