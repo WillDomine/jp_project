@@ -5,6 +5,7 @@ import { seedCurriculums } from './seed'
 import { hashPassword } from './lib/password'
 import * as userRepo from './feature/auth/user.repo'
 import { importPathway } from './feature/pathway-admin/import.repo'
+import { seedFlashcards } from './seed-flashcards'
 
 const LESSONS_DIR = join(import.meta.dir, '..', 'lessons')
 
@@ -16,7 +17,6 @@ const DEV_PASSWORD = 'password123'
 
 export async function seedDev() {
   await seedCurriculums()
-
   // Import every lesson file under apps/api/lessons, in natural path order (l2 before l10).
   const files = (await Array.fromAsync(new Bun.Glob('**/*.json').scan({ cwd: LESSONS_DIR })))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
@@ -44,16 +44,21 @@ export async function seedDev() {
 
   // Known dev accounts.
   const password_hash = await hashPassword(DEV_PASSWORD)
-  for (const u of DEV_USERS) {
-    await userRepo.insert({
-      id: Bun.randomUUIDv7(),
-      email: u.email,
-      username: u.username,
-      password_hash,
-      first_name: null,
-      last_name: null,
-      role: u.role,
-    })
-  }
-  console.log(`dev seed: accounts ${DEV_USERS.map((u) => u.email).join(', ')} (password: ${DEV_PASSWORD})`)
+    const ids = {} as Record<'admin' | 'user', string>
+    for (const u of DEV_USERS) {
+      const created = await userRepo.insert({
+        id: Bun.randomUUIDv7(),
+        email: u.email,
+        username: u.username,
+        password_hash,
+        first_name: null,
+        last_name: null,
+        role: u.role,
+      })
+      ids[u.username as 'admin' | 'user'] = created.id
+    }
+    console.log(`dev seed: accounts ${DEV_USERS.map((u) => u.email).join(', ')} (password: ${DEV_PASSWORD})`)
+  
+  await seedFlashcards(ids)
+  
 }

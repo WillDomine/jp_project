@@ -14,6 +14,18 @@ On every dev start the API wipes and rebuilds the database, so you always start 
 
 Because the database resets on each start, anything you create locally disappears on restart. Register extra accounts or create content as needed. This seeding never runs in production.
 
+- Five flashcard decks, so browse, search, copy, and the private-deck rules can be tested right away:
+
+  | Deck | Owner | Visibility | Cards |
+  |---|---|---|---|
+  | Common Verbs | `admin` | public | 10 |
+  | Numbers 1-10 | `admin` | public | 10 |
+  | Colors | `user` | public | 6 |
+  | My Study List | `user` | private | 3 |
+  | Admin Private Notes | `admin` | private | 2 |
+
+  Logged in as `user@example.com`, you see two decks under "my decks" and all three public decks in browse. Common Verbs and Numbers 1-10 show `is_owner: false` and are copyable but not editable. "Admin Private Notes" returns `404` for the `user` account, which is how to test the private-deck rule. Log in as `admin@example.com` to see the mirror image.
+
 ## Conventions
 
 **Auth.** Sessions are an HttpOnly cookie (`__Host-session`), set by the server on login, register, and credentials change. The frontend never sees the token. The client must send cookies on every request: `hc<AppType>(url, { init: { credentials: 'include' } })`, or `credentials: 'include'` with `fetch`.
