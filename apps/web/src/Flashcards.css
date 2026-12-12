@@ -1,0 +1,47 @@
+/* /flashcards, built on the app's theme tokens so light and dark carry through */
+.fc { min-height: 100svh; --fc-jp: var(--jp-font, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif); }
+.fc-main { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; display: flex; flex-direction: column; gap: 16px; }
+.fc h1 { font-size: 1.875rem; font-weight: 600; }
+.fc ul { list-style: none; }
+.fc-jp { font-family: var(--fc-jp); }
+
+.fc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fc-between { justify-content: space-between; }
+.fc-center { justify-content: center; }
+.fc input, .fc textarea { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); }
+.fc button { cursor: pointer; }
+.fc button:disabled { cursor: default; opacity: 0.5; }
+.fc button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.fc-btn { padding: 10px 18px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.fc-link { color: var(--primary); font-weight: 500; }
+.fc-danger, .fc-error { color: var(--destructive); }
+.fc-tab { padding: 6px 2px; border-bottom: 3px solid transparent; font-weight: 600; }
+.fc-tab[aria-pressed='true'] { border-color: var(--primary); }
+
+/* Decks look like a small stack of paper cards */
+.fc-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.fc-decks button { width: 100%; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; text-align: left;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+  box-shadow: 4px 4px 0 -1px var(--card), 4px 4px 0 var(--border), 8px 8px 0 -1px var(--card), 8px 8px 0 var(--border); }
+.fc-decks span, .fc-back { color: var(--muted-foreground); }
+
+.fc-cards li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.fc-cards .fc-jp { font-size: 1.35rem; }
+.fc-back { flex: 1; }
+.fc-add { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fc-add textarea { flex: none; width: 100%; }
+
+/* Five strokes fill in as a word is mastered */
+.fc-meter { display: inline-flex; gap: 3px; }
+.fc-meter i { width: 6px; height: 18px; border-radius: 3px; background: var(--border); transform: skewX(-12deg); }
+.fc-meter i[data-on='true'] { background: var(--primary); }
+
+.fc-card { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px;
+  text-align: center; border: 2px solid var(--border); border-radius: 16px; background: var(--card); overflow-wrap: anywhere; }
+.fc-card[data-result='true'] { border-color: oklch(0.7 0.17 150); }
+.fc-card[data-result='false'] { border-color: var(--destructive); }
+.fc-prompt { font-size: calc(var(--jp-size, 1.5rem) * 1.8); }
+.fc-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow-wrap: anywhere; }
+.fc-options button { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.fc-options button:hover { background: var(--accent); }
+.fc-prompt rt { font-size: 0.4em; color: var(--muted-foreground); }

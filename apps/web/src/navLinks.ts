@@ -12,6 +12,7 @@ export const NAV_LINKS: { label: string; description: string; to?: string }[] = 
   {
     label: 'Flashcards',
     description: 'Review words and characters until they stick.',
+    to: '/flashcards',
   },
   {
     label: 'Sentences',
