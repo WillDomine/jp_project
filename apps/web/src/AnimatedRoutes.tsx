@@ -4,6 +4,7 @@ import SignIn from './SignIn.tsx'
 import Home from './Home.tsx'
 import Settings from './Settings.tsx'
 import Pathways from './Pathways.tsx'
+import Kana from './Kana.tsx'
 import { GuestRoute, ProtectedRoute } from './RouteGuards.tsx'
 
 function AnimatedRoutes() {
@@ -25,6 +26,7 @@ function AnimatedRoutes() {
           <Route path="/home" element={<Home />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/pathways" element={<Pathways />} />
+          <Route path="/kana" element={<Kana />} />
         </Route>
 
         <Route element={<GuestRoute />}>

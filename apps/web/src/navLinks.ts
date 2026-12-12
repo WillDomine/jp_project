@@ -7,6 +7,7 @@ export const NAV_LINKS: { label: string; description: string; to?: string }[] = 
   {
     label: 'Kana/Kanji',
     description: 'Practice reading hiragana, katakana, and kanji.',
+    to: '/kana',
   },
   {
     label: 'Flashcards',

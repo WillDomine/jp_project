@@ -1,0 +1,652 @@
+/* ==========================================================================
+   /kana
+   Built on the app's theme tokens (--primary, --card, --border…) so light,
+   dark and the palette all carry through, same as Pathways.css.
+   ========================================================================== */
+
+.kn {
+  --kn-green: oklch(0.7 0.17 150);
+  --kn-red: oklch(0.64 0.21 25);
+  --kn-paper: #fbffff; /* the stroke images are drawn on a near-white background */
+  --kn-ink: #1b1b1f;
+  --kn-jp: var(--jp-font, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif);
+
+  min-height: 100svh;
+  background: var(--background);
+}
+
+.kn-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+.kn-main--wide {
+  max-width: 960px;
+}
+
+.kn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kn-head h1 {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+}
+
+.kn-fade-in {
+  animation: kn-fade 0.25s ease-out both;
+}
+
+@keyframes kn-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kn-fade-in {
+    animation: none;
+  }
+}
+
+/* ---------- Segmented control -------------------------------------------- */
+
+.kn-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.kn-seg button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kn-seg button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ---------- Chart -------------------------------------------------------- */
+
+.kn-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.kn-group {
+  margin-top: 28px;
+}
+
+.kn-group h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.kn-group p {
+  margin: 4px 0 12px;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.kn-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.kn-grid[data-cols='3'] {
+  max-width: 440px;
+}
+
+.kn-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.kn-grid[data-cols='3'] .kn-tile {
+  aspect-ratio: 2 / 1;
+}
+
+.kn-tile:hover {
+  border-color: var(--primary);
+}
+
+.kn-tile:active {
+  transform: translateY(1px);
+}
+
+.kn-tile:focus-visible,
+.kn-btn:focus-visible,
+.kn-mode-btn:focus-visible,
+.kn-all-btn:focus-visible,
+.kn-practice-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.kn-kana {
+  font-family: var(--kn-jp);
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  line-height: 1.1;
+}
+
+.kn-rom {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.kn-rom.is-hidden {
+  visibility: hidden;
+}
+
+/* ---------- Practice setup ------------------------------------------------ */
+
+.kn-mode-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.kn-mode-btn,
+.kn-practice-btn,
+.kn-all-btn,
+.kn-btn {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.kn-mode-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+
+.kn-mode-btn--full {
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+.kn-mode-btn:hover,
+.kn-practice-btn:hover,
+.kn-all-btn:hover,
+.kn-btn:hover {
+  border-color: var(--primary);
+}
+
+.kn-mode-btn--active,
+.kn-practice-btn--active,
+.kn-all-btn--active,
+.kn-btn--active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.kn-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.kn-column-title {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.kn-all-btn {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.kn-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kn-column--dakuten .kn-pick-grid {
+  grid-template-columns: 1fr;
+}
+
+.kn-btn {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 10px;
+}
+
+.kn-glyph {
+  font-family: var(--kn-jp);
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.kn-romaji {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* Hover tooltip listing the sounds a row covers */
+.kn-tile-sounds {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--foreground, #111);
+  color: var(--background);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.12s;
+}
+
+@media (hover: hover) {
+  .kn-btn:hover .kn-tile-sounds {
+    opacity: 1;
+  }
+}
+
+.kn-practice-section {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.kn-practice-title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.kn-practice-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kn-practice-btn {
+  min-width: 140px;
+  padding: 12px 20px;
+  border-radius: 12px;
+}
+
+.kn-start-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.kn-hint {
+  margin: 8px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.kn-hint--warning {
+  color: var(--kn-red);
+}
+
+/* ---------- Quiz ---------------------------------------------------------- */
+
+.kn-quiz {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.kn-quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kn-quiz-progress {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.kn-quiz-question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.kn-image-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 160px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--kn-paper);
+  color: var(--kn-ink);
+}
+
+.kn-image-frame--placeholder {
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+
+.kn-quiz-image {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.kn-fallback-glyph {
+  font-family: var(--kn-jp);
+  font-size: 6rem;
+  line-height: 1.1;
+}
+
+.kn-quiz-form {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+
+.kn-quiz-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.kn-quiz-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.kn-quiz-romaji {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kn-quiz-instruction {
+  margin: 0;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.kn-writing-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.kn-hint-box,
+.kn-reveal-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.kn-hint-box .kn-image-frame,
+.kn-reveal-box .kn-image-frame {
+  flex: 1;
+  min-height: 190px;
+}
+
+.kn-box-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.kn-box-caption {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.kn-box-placeholder {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.kn-judge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.kn-judge-row--pending {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.kn-judge-prompt {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.kn-judge-btn {
+  padding: 12px 22px;
+  border: 2px solid;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-judge-btn--correct {
+  border-color: var(--kn-green);
+  color: var(--kn-green);
+}
+
+.kn-judge-btn--correct:hover {
+  background: color-mix(in oklch, var(--kn-green), transparent 85%);
+}
+
+.kn-judge-btn--incorrect {
+  border-color: var(--kn-red);
+  color: var(--kn-red);
+}
+
+.kn-judge-btn--incorrect:hover {
+  background: color-mix(in oklch, var(--kn-red), transparent 85%);
+}
+
+/* ---------- Results ------------------------------------------------------- */
+
+.kn-results {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kn-results-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.kn-results-score {
+  margin: 6px 0 24px;
+  color: var(--muted-foreground);
+}
+
+.kn-results-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.kn-results-column-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.kn-results-column-title--correct {
+  color: var(--kn-green);
+}
+
+.kn-results-column-title--incorrect {
+  color: var(--kn-red);
+}
+
+.kn-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kn-results-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.kn-results-romaji {
+  font-weight: 700;
+}
+
+.kn-results-mode {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.kn-results-user-answer {
+  flex-basis: 100%;
+  color: var(--kn-red);
+  font-size: 0.85rem;
+}
+
+.kn-results-empty {
+  padding: 10px 4px;
+  color: var(--muted-foreground);
+}
+
+.kn-results-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* ---------- Small screens -------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .kn-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .kn-column--dakuten .kn-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kn-results-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .kn-writing-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .kn-quiz-romaji {
+    font-size: 2.8rem;
+  }
+}
