@@ -11,6 +11,8 @@ import './Pathways.css'
 import { client } from '@/client'
 import AppHeader from '@/components/AppHeader'
 import { usePrefs } from '@/preferences'
+import { useAuth } from '@/AuthContext'
+import { Link } from 'react-router'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -784,7 +786,9 @@ function Session({
   onExit,
   onRestart,
   onFinished,
+  practice,
 }: {
+  practice?: boolean
   lesson: LessonDetail
   deck: Question[]
   onExit: () => void
@@ -808,7 +812,7 @@ function Session({
 
   // Save progress once the celebration shows (the endpoint is idempotent)
   useEffect(() => {
-    if (!done) return
+    if (!done || practice) return
     let cancelled = false
     client.api.pathway.lessons[':id'].complete
       .$post({ param: { id: lesson.id } })
@@ -823,7 +827,7 @@ function Session({
     return () => {
       cancelled = true
     }
-  }, [done, lesson.id, onFinished])
+  }, [done, practice, lesson.id, onFinished])
 
   const resolve = (correct: boolean, perfect = correct) => {
     setStatus(correct ? 'correct' : 'wrong')
@@ -1143,24 +1147,27 @@ function Intro({
 /* Loads a lesson, then hands off to the session                        */
 /* ------------------------------------------------------------------ */
 
-function LessonPlayer({
+export function LessonPlayer({
   lessonId,
   run,
+  preview,
   onExit,
   onRestart,
   onFinished,
 }: {
   lessonId: string
   run: number
+  preview?: LessonDetail
   onExit: () => void
   onRestart: () => void
   onFinished: (lessonId: string) => void
 }) {
-  const [lesson, setLesson] = useState<LessonDetail | null>(null)
+  const [lesson, setLesson] = useState<LessonDetail | null>(preview ?? null)
   const [failed, setFailed] = useState(false)
   const [introDone, setIntroDone] = useState(false)
 
   useEffect(() => {
+    if (preview) return
     let cancelled = false
     void (async () => {
       try {
@@ -1175,7 +1182,7 @@ function LessonPlayer({
     return () => {
       cancelled = true
     }
-  }, [lessonId])
+  }, [lessonId, preview])
 
   // run bumps when the learner taps "Practice again" so the deck reshuffles
   const deck = useMemo(() => (lesson ? buildDeck(lesson.items) : []), [lesson, run])
@@ -1197,6 +1204,7 @@ function LessonPlayer({
     return (
       <Session
         key={run}
+        practice={Boolean(preview)}
         lesson={lesson}
         deck={deck}
         onExit={onExit}
@@ -1326,6 +1334,7 @@ function Trail({
 }
 
 function Pathways() {
+  const { user } = useAuth()
   const [curriculums, setCurriculums] = useState<CurriculumList | null>(null)
   const [slug, setSlug] = useState<string | null>(null)
   const [detail, setDetail] = useState<CurriculumDetail | null>(null)
@@ -1456,6 +1465,7 @@ function Pathways() {
       <AppHeader />
 
       <main className="pw-main">
+        {user?.role === 'admin' && <Link to="/admin/pathways">Edit lessons</Link>}
         {curriculums && curriculums.length > 1 && (
           <div className="pw-levels" role="tablist" aria-label="Choose a level">
             {curriculums.map((c) => (

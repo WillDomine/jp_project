@@ -6,6 +6,7 @@ import Settings from './Settings.tsx'
 import Pathways from './Pathways.tsx'
 import Kana from './Kana.tsx'
 import Flashcards from './Flashcards.tsx'
+import AdminPathways from './AdminPathways.tsx'
 import { GuestRoute, ProtectedRoute } from './RouteGuards.tsx'
 
 function AnimatedRoutes() {
@@ -29,6 +30,7 @@ function AnimatedRoutes() {
           <Route path="/pathways" element={<Pathways />} />
           <Route path="/kana" element={<Kana />} />
           <Route path="/flashcards" element={<Flashcards />} />
+          <Route path="/admin/pathways" element={<AdminPathways />} />
         </Route>
 
         <Route element={<GuestRoute />}>

@@ -1,0 +1,30 @@
+.pa { min-height: 100svh; --pa-jp: var(--jp-font, sans-serif); }
+.pa h1 { font: 700 1.5rem var(--font-serif); margin-right: auto; }
+.pa h2 { font-size: 0.85rem; color: var(--muted-foreground); margin: 16px 0 6px; }
+.pa h3 { font: 700 1.2rem var(--font-serif); margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 3px solid var(--path-color); }
+.pa h3 span, .pa small { color: var(--muted-foreground); font: 400 0.8rem var(--font-sans); }
+.pa small { display: block; }
+.pa select, .pa-import { border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); padding: 4px 10px; font-size: 0.875rem; }
+.pa-import { cursor: pointer; position: relative; }
+.pa-import input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.pa-import:focus-within { outline: 2px solid var(--ring); }
+.pa-bar, .pa-body { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.pa-bar, .pa-row, .pa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pa-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
+.pa-row { flex-wrap: nowrap; gap: 2px; }
+.pa nav .pa-row > button:first-child { flex: 1; text-align: left; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; }
+.pa nav button[aria-current="true"] { background: color-mix(in oklch, var(--path-color), transparent 82%); }
+.pa nav form { margin-top: 16px; gap: 8px; }
+.pa-error { max-width: 1068px; margin: 0 auto; padding: 8px 16px; color: var(--destructive); white-space: pre-line; }
+.pa-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; width: 100%; }
+.pa-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 600; }
+.pa-wide, .pa-actions { grid-column: 1 / -1; }
+.pa-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pa-items + * { margin-top: 12px; }
+.pa-jp { flex: 1 1 180px; font: 1.35rem/2 var(--pa-jp); }
+.pa-meaning { flex: 1 1 180px; }
+.pa-tools { display: flex; }
+.pw.pa-preview { display: contents; }
+@media (max-width: 760px) {
+  .pa-body, .pa-form { grid-template-columns: minmax(0, 1fr); }
+}
