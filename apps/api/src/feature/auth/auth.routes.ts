@@ -5,12 +5,9 @@ import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
 import { validate } from '../../lib/validate'
 import { deleteCookie, setCookie } from 'hono/cookie'
-<<<<<<< HEAD
 import { env } from '../../config/env'
-=======
 import { bodyLimit } from 'hono/body-limit'
 import z from 'zod'
->>>>>>> 3520f6293730ffd7e8e98801eabf8d108a0244be
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
