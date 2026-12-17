@@ -7,8 +7,7 @@ import { hc } from 'hono/client'
 // Zustand for Client State
 // Zod is used for validation throughout the app and backend already use in frontend too -> shared folder.
 
-export const client = hc<AppType>('/', {
-  init: {
-    credentials: 'include'
-  }
-})
+export const client = hc<AppType>(
+  window.location.origin,
+  { init: { credentials: 'include' } },
+)
