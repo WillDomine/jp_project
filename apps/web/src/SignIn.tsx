@@ -81,7 +81,7 @@ function SignIn() {
     return (
     <div className="flex min-h-svh flex-col items-center bg-muted/40 text-left">
       <header className="self-stretch px-7 py-5 text-center">
-        <span className="font-serif text-3xl font-bold tracking-tight">Hajime!</span>
+        <span className="font-serif text-3xl font-bold tracking-tight">Hajimete!</span>
       </header>
 
       <main className="flex w-full justify-center px-4 pt-6 pb-16">
@@ -91,7 +91,7 @@ function SignIn() {
               {isSignUp ? 'Create your account' : 'Sign in'}
             </CardTitle>
             <CardDescription>
-              {isSignUp ? 'Already have an account? ' : 'Need a Hajime! account? '}
+              {isSignUp ? 'Already have an account? ' : 'Need a Hajimete! account? '}
               <Button
                 type="button"
                 variant="link"

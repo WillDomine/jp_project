@@ -122,7 +122,9 @@ async function shrinkImage(file: File) {
   canvas
     .getContext('2d')!
     .drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 256, 256)
-  return canvas.toDataURL('image/jpeg', 0.85)
+    return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No image'))), 'image/jpeg', 0.85),
+  )
 }
 
 function Settings() {
@@ -131,24 +133,26 @@ function Settings() {
   const [avatarError, setAvatarError] = useState('')
 
   if (!user) return null
-  const avatar = prefs.avatars[user.id]
+  const avatar = user.avatar_url ?? undefined
 
-  async function handleAvatar(e: ChangeEvent<HTMLInputElement>) {
+    async function handleAvatar(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = '' // lets the same file be picked again
     if (!file) return
     setAvatarError('')
     try {
-      setPrefs({ avatars: { ...prefs.avatars, [user!.id]: await shrinkImage(file) } })
+      const image = new File([await shrinkImage(file)], 'avatar.jpg', { type: 'image/jpeg' })
+      const res = await client.api.auth.me.avatar.$put({ form: { file: image } })
+      if (!res.ok) throw new Error('Upload failed')
+      await refresh()
     } catch {
-      setAvatarError('Could not use that image. Try a JPG or PNG.')
+      setAvatarError('Could not upload that image. Try a JPG or PNG.')
     }
   }
 
-  function removeAvatar() {
-    const avatars = { ...prefs.avatars }
-    delete avatars[user!.id]
-    setPrefs({ avatars })
+  async function removeAvatar() {
+    await client.api.auth.me.avatar.$delete()
+    await refresh()
   }
 
   async function signOutEverywhere() {

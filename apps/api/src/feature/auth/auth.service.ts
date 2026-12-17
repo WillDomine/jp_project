@@ -5,6 +5,7 @@ import { startSession, endSession, clearSessions } from '../session/session.serv
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../../lib/password'
 import { sql } from '../../db'
 import { isUniqueViolation } from '../../lib/db-errors'
+import { deleteObject, publicUrl, putObject } from '../../s3'
 
 const toUser = (u: userRepo.DBUser) => userSchema.parse(u)  // strips password_hash
 
@@ -37,7 +38,32 @@ export async function register({ username, email, password, first_name, last_nam
 
 export async function getUser(id: string) {
   const dbUser = await userRepo.findById(id)
-  return dbUser ? toUser(dbUser) : null
+  if (!dbUser) return null
+  const avatar_url = dbUser.avatar_key ? publicUrl(dbUser.avatar_key) : null
+  return { ...toUser(dbUser), avatar_url }
+}
+
+// A leftover file in the bucket is harmless, so a failed cleanup shouldn't fail the request
+async function discardAvatar(key: string | null | undefined) {
+  if (!key) return
+  await deleteObject(key).catch((err) => console.error('could not delete avatar', key, err))
+}
+
+export async function setAvatar(id: string, image: Uint8Array) {
+  const dbUser = await userRepo.findById(id)
+  if (!dbUser) return null
+  const key = `avatars/${crypto.randomUUID()}.jpg`
+  await putObject(key, image, 'image/jpeg')
+  await userRepo.setAvatarKey(id, key)
+  await discardAvatar(dbUser.avatar_key)
+  return publicUrl(key)
+}
+
+export async function removeAvatar(id: string) {
+  const dbUser = await userRepo.findById(id)
+  if (!dbUser) return
+  await userRepo.setAvatarKey(id, null)
+  await discardAvatar(dbUser.avatar_key)
 }
 
 export async function updateProfile(id: string, input: UpdateUser) {
@@ -58,6 +84,7 @@ export async function deleteUser(id: string, password: string) {
   const ok = await verifyPassword(password, dbUser?.password_hash ?? DUMMY_HASH)
   if (!dbUser || !ok) return false
   await userRepo.removeById(id)
+  await discardAvatar(dbUser.avatar_key)
   return true
 }
 
