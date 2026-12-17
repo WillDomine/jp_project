@@ -5,6 +5,7 @@ import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
 import { validate } from '../../lib/validate'
 import { deleteCookie, setCookie } from 'hono/cookie'
+import { env } from '../../config/env'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
@@ -14,13 +15,13 @@ const credentialsLimit = rateLimit('credentials', { limit: 10, windowMs: 15 * 60
 const requireUserSession = requireSession()
 const requireAdminSession = requireSession(true);
 
-const SESSION_COOKIE = '__Host-session'
+const SESSION_COOKIE = env.COOKIE_SECURE === "false" ? 'session' : '__Host-session'
 
 function createSessionCookie(c: Context, session: SessionResponse) {
   const seconds = Math.floor((new Date(session.expires_at).getTime() - Date.now()) / 1000)
   setCookie(c, SESSION_COOKIE, session.session_id, {
     httpOnly: true,
-    secure: true,
+    secure: env.COOKIE_SECURE === "false" ? false : true,
     sameSite: 'Lax' as const,
     path: '/',
     maxAge: Math.max(0, seconds),
@@ -30,7 +31,7 @@ function createSessionCookie(c: Context, session: SessionResponse) {
 function clearSessionCookie(c: Context) {
   deleteCookie(c, SESSION_COOKIE, {
     httpOnly: true,
-    secure: true,
+    secure: env.COOKIE_SECURE === "false" ? false : true,
     sameSite: 'Lax',
     path: '/',
   })
