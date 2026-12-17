@@ -5,11 +5,22 @@ import { requireSession } from '../../middleware/auth'
 import { rateLimit } from '../../middleware/rate-limit/rate-limit'
 import { validate } from '../../lib/validate'
 import { deleteCookie, setCookie } from 'hono/cookie'
+import { bodyLimit } from 'hono/body-limit'
+import z from 'zod'
 
 const loginLimit = rateLimit('login', { limit: 10, windowMs: 15 * 60 * 1000 })
 const registerLimit = rateLimit('register', { limit: 5, windowMs: 60 * 60 * 1000 })
 const deleteUserLimit = rateLimit('deleteUser', {limit: 5, windowMs: 60 * 60 * 1000})
 const credentialsLimit = rateLimit('credentials', { limit: 10, windowMs: 15 * 60 * 1000 })
+
+const avatarLimit = rateLimit('avatar', { limit: 20, windowMs: 60 * 60 * 1000 })
+
+// The web app sends a 256x256 JPEG, so anything large didn't come from it
+const avatarBodyLimit = bodyLimit({
+  maxSize: 200 * 1024,
+  onError: (c) => c.json({ error: 'Image too large' }, 413),
+})
+const avatarSchema = z.object({ file: z.instanceof(File) })
 
 const requireUserSession = requireSession()
 const requireAdminSession = requireSession(true);
@@ -72,6 +83,20 @@ export const auth = new Hono()
     if (result.kind === 'conflict') return c.json({ error: 'Already exists' }, 409)
     if (result.kind === 'not_found') return c.json({ error: 'Unauthorized' }, 401)
     return c.json(result.user, 200)
+  })
+    .put('/me/avatar', avatarLimit, requireUserSession, avatarBodyLimit, validate('form', avatarSchema), async (c) => {
+    const image = new Uint8Array(await c.req.valid('form').file.arrayBuffer())
+    // check the file's first bytes: a file name or content type can be faked
+    if (image[0] !== 0xff || image[1] !== 0xd8 || image[2] !== 0xff) {
+      return c.json({ error: 'Must be a JPEG' }, 400)
+    }
+    const avatar_url = await authService.setAvatar(c.get('session').user_id, image)
+    if (!avatar_url) return c.json({ error: 'Unauthorized' }, 401)
+    return c.json({ avatar_url }, 200)
+  })
+  .delete('/me/avatar', requireUserSession, async (c) => {
+    await authService.removeAvatar(c.get('session').user_id)
+    return c.body(null, 204)
   })
   .delete('/sessions', requireUserSession, async (c) => {
     await authService.signoutEverywhere(c.get('session').user_id)

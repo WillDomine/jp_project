@@ -3,7 +3,11 @@ import z from 'zod'
 import { EXECUTOR, sql } from '../../db'
 
 
-const dbUserSchema = userSchema.extend({ password_hash: z.string().min(3) })
+const dbUserSchema = userSchema.extend({
+  password_hash: z.string().min(3),
+  avatar_key: z.string().nullish(),
+})
+
 export type DBUser = z.infer<typeof dbUserSchema>
 
 const parse = (row: unknown) => (row ? dbUserSchema.parse(row) : null)
@@ -45,6 +49,10 @@ export async function updateById(id: string, fields: UpdateUser) {
     where id = ${id}
     returning *`
   return parse(row)
+}
+
+export async function setAvatarKey(id: string, key: string | null) {
+  await sql`update users set avatar_key = ${key} where id = ${id}`
 }
 
 export async function removeById(id: string) {

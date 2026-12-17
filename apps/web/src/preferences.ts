@@ -14,7 +14,6 @@ const DEFAULTS = {
   furigana: true,
   romaji: true,
   autoplay: false,
-  avatars: {} as Record<string, string>, // keyed by user id
 }
 export type Prefs = typeof DEFAULTS
 
